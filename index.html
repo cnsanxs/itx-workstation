@@ -102,7 +102,7 @@ input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;bac
 
 <script type="module">
 /* ---------- 参数：想改默认值、范围，改这里（单位 mm） ---------- */
-const DEF = { v:8, w:216, h:140, d:202, gap:4, rad:3, slots:2, fit:'card', can:true, ptop:'round', stop:4.5, pside:'slot', sside:4, web:1.8, upper:false, slide:0, explode:0, guts:false, parts:true, wires:true, dims:false, spin:!matchMedia('(prefers-reduced-motion:reduce)').matches, turn:false, shell:'#26272a', fan:'#2a2b2e', bg:'desk' };
+const DEF = { v:9, w:216, h:140, d:202, gap:4, rad:3, slots:2, fit:'card', can:true, ptop:'round', stop:5, pside:'slot', sside:4, web:1.8, upper:false, slide:0, explode:0, guts:false, parts:true, wires:true, dims:false, spin:!matchMedia('(prefers-reduced-motion:reduce)').matches, turn:false, shell:'#26272a', fan:'#2a2b2e', bg:'desk' };
 const ROWS = { slide:['上盖提起',0,100,1,'%'], explode:['爆炸程度',0,100,1,'%'], stop:['顶面孔',2.5,9,.5,'mm'], sside:['侧面孔',2.5,9,.5,'mm'], web:['孔间筋宽',1,4,.2,'mm'], w:['宽',200,230,1,'mm'], h:['高',112,195,1,'mm'], d:['深',195,250,1,'mm'], gap:['中间凹缝',2,5,.5,'mm'], rad:['圆角',3,16,1,'mm'] };
 /* 花纹：名字和按钮上的小图。要加新花纹，这里加一项，再到 tiles() 里写排法 */
 const PAT = {
@@ -144,7 +144,7 @@ const BOM = {
   bscr:['连接件','6-32 螺丝','PC 标准件','电源三颗，从背面拧；挡板每槽一颗，脱下下包围后从左侧拧','6-32'],
 };
 
-const $ = i => document.getElementById(i), KEY = 'itx-case-v8';
+const $ = i => document.getElementById(i), KEY = 'itx-case-v9';
 let S = { ...DEF }, undo = [], last = '';
 
 /* ---------- 面板 ---------- */
@@ -177,12 +177,12 @@ function sync() {
 const say = t => { $('note').textContent = t; };
 function keep() { const j = JSON.stringify(S); if (j !== last) { if (last) undo.push(last); if (undo.length > 80) undo.shift(); last = j; } try { localStorage.setItem(KEY,j); } catch {} $('undo').disabled = !undo.length; }
 const clean = o => { const b = { ...DEF }; if (o?.v === 3) o = Object.fromEntries(['ptop','stop','pside','sside','web','upper','shell','fan','bg','gap'].map(k => [k,o[k]])); /* 旧版只留花纹和颜色 */
-  else if ([4,5,6,7].includes(o?.v)) { const q = o.v; o = { ...o, v:8 }; delete o.rad; if (q < 7) delete o.w; if (q === 4) delete o.ptop; } /* v6 起改成钣金，v7 起加宽，v8 起圆角 R3 */
+  else if ([4,5,6,7,8].includes(o?.v)) { const q = o.v; o = { ...o, v:9 }; delete o.stop; if (q < 8) delete o.rad; if (q < 7) delete o.w; if (q === 4) delete o.ptop; } /* v6 起改成钣金，v7 起加宽，v8 起圆角 R3，v9 起顶面孔 5 mm */
   else if (o?.v !== DEF.v) return b; for (const k in b) if (typeof o?.[k] === typeof b[k]) b[k] = o[k]; for (const k of ['ptop','pside']) if (!PAT[b[k]]) b[k] = DEF[k]; if (![2,3].includes(b.slots)) b.slots = 2; if (!['card','ssd','blank'].includes(b.fit)) b.fit = 'card'; for (const k of ['shell','fan']) if (!/^#[0-9a-f]{6}$/i.test(b[k])) b[k] = DEF[k]; return b; };
 
 /* ---------- 3D ---------- */
 async function start(saved) {
-  try { S = clean(saved || JSON.parse(localStorage.getItem(KEY) || localStorage.getItem('itx-case-v7') || localStorage.getItem('itx-case-v6') || localStorage.getItem('itx-case-v5') || localStorage.getItem('itx-case-v4') || localStorage.getItem('itx-case-v3'))); } catch { S = { ...DEF }; }
+  try { S = clean(saved || JSON.parse(localStorage.getItem(KEY) || localStorage.getItem('itx-case-v8') || localStorage.getItem('itx-case-v7') || localStorage.getItem('itx-case-v6') || localStorage.getItem('itx-case-v5') || localStorage.getItem('itx-case-v4') || localStorage.getItem('itx-case-v3'))); } catch { S = { ...DEF }; }
   sync(); last = JSON.stringify(S);
   let T3, OrbitControls, RoomEnvironment, RoundedBoxGeometry, BGU, n = 0;
   const get = u => import(u).then(m => { $('wait').textContent = `正在载入 3D 引擎… ${++n}/5`; return m; });
