@@ -102,8 +102,8 @@ input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;bac
 
 <script type="module">
 /* ---------- 参数：想改默认值、范围，改这里（单位 mm） ---------- */
-const DEF = { v:9, w:216, h:140, d:202, gap:4, rad:3, slots:2, fit:'card', can:true, ptop:'round', stop:5, pside:'slot', sside:4, web:1.8, upper:false, slide:0, explode:0, guts:false, parts:true, wires:true, dims:false, spin:!matchMedia('(prefers-reduced-motion:reduce)').matches, turn:false, shell:'#26272a', fan:'#2a2b2e', bg:'desk' };
-const ROWS = { slide:['上盖提起',0,100,1,'%'], explode:['爆炸程度',0,100,1,'%'], stop:['顶面孔',2.5,9,.5,'mm'], sside:['侧面孔',2.5,9,.5,'mm'], web:['孔间筋宽',1,4,.2,'mm'], w:['宽',200,230,1,'mm'], h:['高',112,195,1,'mm'], d:['深',195,250,1,'mm'], gap:['中间凹缝',2,5,.5,'mm'], rad:['圆角',3,16,1,'mm'] };
+const DEF = { v:10, w:216, h:140, d:202, gap:4, rad:3, slots:2, fit:'card', can:true, ptop:'round', stop:5, pside:'slot', sside:4, web:1.8, upper:false, slide:0, explode:0, guts:false, parts:true, wires:true, dims:false, spin:!matchMedia('(prefers-reduced-motion:reduce)').matches, turn:false, shell:'#26272a', fan:'#2a2b2e', bg:'desk' };
+const ROWS = { slide:['上盖提起',0,100,1,'%'], explode:['爆炸程度',0,100,1,'%'], stop:['顶面孔',2.5,9,.5,'mm'], sside:['侧面孔',2.5,9,.5,'mm'], web:['孔间筋宽',1,4,.2,'mm'], w:['宽',216,240,1,'mm'], h:['高',112,195,1,'mm'], d:['深',195,250,1,'mm'], gap:['中间凹缝',2,5,.5,'mm'], rad:['圆角',3,8,.5,'mm'] };
 /* 花纹：名字和按钮上的小图。要加新花纹，这里加一项，再到 tiles() 里写排法 */
 const PAT = {
   grid:['方格',[0,1,2,3].flatMap(i => [0,1,2].map(j => `<rect x="${2+i*9.5}" y="${1.5+j*9}" width="7" height="7" rx="1.2"/>`)).join('')],
@@ -114,11 +114,12 @@ const PAT = {
   diamond:['菱形',[0,1,2,3,4].flatMap(j => [...Array(4-(j&1))].map((_,i) => { const x = 6+i*9.4+(j&1)*4.7, y = 4.6+j*4.7; return `<path d="M${x} ${y-3.7}l3.7 3.7l-3.7 3.7l-3.7-3.7z"/>`; })).join('')],
 };
 const FIX = {
-  pad:2, tray:1.2, lift:2.5, plate:1.2,        /* 脚垫、托板厚、电源离底板、板厚：都是 1.2 mm 钢板 */
+  pad:2, tray:1.2, lift:2.5, plate:1.5,        /* 脚垫、托板和底板厚 1.2、电源离底板、外壳厚 1.5 */
+  ri:1.2, kf:.4, relief:1.5,                   /* 内件折弯内圆角、展开 K 系数、止裂槽宽 */
   back:8, lip:10, skirt:50.5, recess:15.2,             /* 后面圆角最小值、背面收口宽、下包围高、挡板外表面离机箱背面 */
-  board:170, standoff:8, pcb:1.6, cpu:7.5,     /* ITX 主板、螺柱、PCB 厚、CPU 顶面高 */
-  holes:[[-78.83,10.16],[78.65,33.02],[-78.83,165.1],[78.65,165.1]], /* 主板孔：离中线、离主板后缘（microATX 1.2） */
-  io:[158.75,44.45,8.07,3.81], edge:2.11, x16:87.1, /* I/O 窗：宽、高、中心右偏、窗底低于板面；主板后缘到背板内面；主板显卡槽中心 */
+  board:170, standoff:8.8, pcb:1.6, cpu:7.5,     /* ITX 主板、螺柱、PCB 厚、CPU 顶面高 */
+  holes:[[-78.65,10.16],[78.83,33.02],[-78.65,165.1],[78.83,165.1]], /* 主板孔：离中线、离主板后缘（microATX 1.2） */
+  io:[158.75,44.45,8.245,3.81], edge:2.11, x16:87.1, /* I/O 窗：宽、高、中心右偏、窗底低于板面；主板后缘到背板内面；主板显卡槽中心 */
   psu:[81.5,40.5,150], ssd:[69.85,7,100],      /* Flex 电源、2.5 寸 SSD：宽 高 深 */
   slot:20.32, card:[64.4,167.6],               /* PCI-E 槽距、半高卡：宽、最长 */
   cooler:67, air:3,                            /* 散热器高、散热器上方留空 */
@@ -128,11 +129,11 @@ const VIEWS = { iso:[.66,.36,1.05,'斜视'], front:[0,.12,1,'正面'], back:[.0,
 const TICKS = { upper:'上块侧面也打孔', parts:'显示配件', wires:'显示走线', dims:'尺寸标注', spin:'风扇转动', turn:'自动旋转', can:'旁边放一罐 330 ml 可乐', guts:'爆炸图里带上主板和电源' };
 /* 机箱零件表：分组、名称、材料、怎么装。尺寸和数量从模型里自动量 */
 const BOM = {
-  top:['上舱','顶盖','1.2 mm 钢板','平板，背面压铆六颗螺钉，压在上包围顶上；内侧贴过滤网'],
-  ush:['上舱','上包围','1.2 mm 钢板折弯','一整块绕一圈，四个圆角都折出来，在背面收口盖住背板两侧。顶边折出六个耳朵接顶盖，和顶盖一起往上提'],
+  top:['上舱','顶盖','1.5 mm 钢板','平板，背面压铆四颗螺钉，压在上包围顶上；内侧贴过滤网'],
+  ush:['上舱','上包围','1.5 mm 钢板折弯','一整块绕一圈，四个圆角都折出来，在背面收口盖住背板两侧。两侧顶边折出四个耳朵接顶盖，和顶盖一起往上提'],
   tray:['上舱','托板＋主板背板','1.2 mm 钢板折弯','一块板折成 L 形：平的托主板，后边往上折就是带 I/O 窗的背板；前面再折两个小片装卡扣'],
   std:['上舱','主板螺柱','钢，压铆 M3','钣金厂直接压在托板上，不是散件'],
-  lsh:['下舱','下包围','1.2 mm 钢板折弯','做法和上包围一样。底边折出两个耳朵，背面四颗、底面两颗螺丝，拧下来就能往下脱'],
+  lsh:['下舱','下包围','1.5 mm 钢板折弯','做法和上包围一样。底边折出两个耳朵，背面四颗、底面两颗螺丝，拧下来就能往下脱'],
   floor:['下舱','底板＋下背板','1.2 mm 钢板折弯','一块板折出电源背板、往里缩的卡槽背板、挡板折边、延长线立片、前面两个支耳和左后角的固定片，不再需要铝条和铝块'],
   key:['下舱','开关按键','铝或亚克力','方形，中间一条白灯'],
   fio:['下舱','前置接口板','买成品小板','固定在下包围前面的背后'],
@@ -140,11 +141,11 @@ const BOM = {
   foot:['下舱','脚垫','橡胶','粘在底板下面'],
   clip:['连接件','球头卡扣','买成品','装在托板前面的小片上，扣住上包围的前面'],
   nut:['连接件','M3 螺母','钢','从里面把顶盖拧在上包围的耳朵上，外面看不到','M3'],
-  scr:['连接件','M3 螺丝','钢，沉头','背面上下舱各四颗，底面靠前两颗，托板五颗','M3'],
-  bscr:['连接件','6-32 螺丝','PC 标准件','电源三颗，从背面拧；挡板每槽一颗，脱下下包围后从左侧拧','6-32'],
+  scr:['连接件','M3 螺丝','钢，盘头，长 6','背面上下舱各四颗，底面靠前两颗，托板五颗','M3'],
+  bscr:['连接件','电源和挡板螺丝','PC 标准件','电源三颗，从背面拧；挡板每槽一颗，长度不超过 5，脱下下包围后从左侧拧','6-32'],
 };
 
-const $ = i => document.getElementById(i), KEY = 'itx-case-v9';
+const $ = i => document.getElementById(i), KEY = 'itx-case-v10';
 let S = { ...DEF }, undo = [], last = '';
 
 /* ---------- 面板 ---------- */
@@ -162,7 +163,7 @@ $('form').innerHTML = `<fieldset id="bom" hidden></fieldset>` +
     sw('shell','机身',[['#26272a','#26272a','黑色'],['#5c5e63','#5c5e63','深空灰'],['#bec0c4','#bec0c4','银色'],['#c2ab8e','#c2ab8e','香槟色']]),
     sw('fan','风扇',[['#d9622b','#d9622b','橙'],['#2a2b2e','#2a2b2e','黑'],['#e6e4df','#e6e4df','白'],['#8a6a4c','#8a6a4c','棕']]),
     sw('bg','背景',[['desk','#d9d7d3','浅灰'],['white','#fff','白'],['red','#c83a22','朱红'],['teal','#2f7d86','青']])) +
-  `<div class="acts"><button type="button" id="undo">撤销</button><button type="button" id="reset">恢复默认</button><button type="button" id="copy">复制参数</button><button type="button" id="png" hidden>保存图片</button><button type="button" id="glb" hidden style="grid-column:1/-1">导出 GLB 模型</button></div><p id="note" role="status"></p>`;
+  `<div class="acts"><button type="button" id="undo">撤销</button><button type="button" id="reset">恢复默认</button><button type="button" id="copy">复制参数</button><button type="button" id="png" hidden>保存图片</button><button type="button" id="glb" hidden style="grid-column:1/-1">导出 GLB 模型</button><button type="button" id="dxf" hidden style="grid-column:1/-1">导出钣金图（DXF＋孔位表）</button></div><p id="note" role="status"></p>`;
 $('views').innerHTML = `<button type="button" class="main" id="boom">爆炸图</button>` + Object.entries(VIEWS).map(([k,v]) => `<button type="button" data-v="${k}">${v[3]}</button>`).join('');
 
 function sync() {
@@ -177,12 +178,12 @@ function sync() {
 const say = t => { $('note').textContent = t; };
 function keep() { const j = JSON.stringify(S); if (j !== last) { if (last) undo.push(last); if (undo.length > 80) undo.shift(); last = j; } try { localStorage.setItem(KEY,j); } catch {} $('undo').disabled = !undo.length; }
 const clean = o => { const b = { ...DEF }; if (o?.v === 3) o = Object.fromEntries(['ptop','stop','pside','sside','web','upper','shell','fan','bg','gap'].map(k => [k,o[k]])); /* 旧版只留花纹和颜色 */
-  else if ([4,5,6,7,8].includes(o?.v)) { const q = o.v; o = { ...o, v:9 }; delete o.stop; if (q < 8) delete o.rad; if (q < 7) delete o.w; if (q === 4) delete o.ptop; } /* v6 起改成钣金，v7 起加宽，v8 起圆角 R3，v9 起顶面孔 5 mm */
+  else if ([4,5,6,7,8,9].includes(o?.v)) { const q = o.v; o = { ...o, v:10 }; if (q < 9) delete o.stop; if (q < 8) delete o.rad; if (q < 7) delete o.w; if (q === 4) delete o.ptop; } /* v6 起改成钣金，v7 起加宽，v8 起圆角 R3，v9 起顶面孔 5 mm */
   else if (o?.v !== DEF.v) return b; for (const k in b) if (typeof o?.[k] === typeof b[k]) b[k] = o[k]; for (const k of ['ptop','pside']) if (!PAT[b[k]]) b[k] = DEF[k]; if (![2,3].includes(b.slots)) b.slots = 2; if (!['card','ssd','blank'].includes(b.fit)) b.fit = 'card'; for (const k of ['shell','fan']) if (!/^#[0-9a-f]{6}$/i.test(b[k])) b[k] = DEF[k]; return b; };
 
 /* ---------- 3D ---------- */
 async function start(saved) {
-  try { S = clean(saved || JSON.parse(localStorage.getItem(KEY) || localStorage.getItem('itx-case-v8') || localStorage.getItem('itx-case-v7') || localStorage.getItem('itx-case-v6') || localStorage.getItem('itx-case-v5') || localStorage.getItem('itx-case-v4') || localStorage.getItem('itx-case-v3'))); } catch { S = { ...DEF }; }
+  try { S = clean(saved || JSON.parse(localStorage.getItem(KEY) || localStorage.getItem('itx-case-v9') || localStorage.getItem('itx-case-v8') || localStorage.getItem('itx-case-v7') || localStorage.getItem('itx-case-v6') || localStorage.getItem('itx-case-v5') || localStorage.getItem('itx-case-v4') || localStorage.getItem('itx-case-v3'))); } catch { S = { ...DEF }; }
   sync(); last = JSON.stringify(S);
   let T3, OrbitControls, RoomEnvironment, RoundedBoxGeometry, BGU, n = 0;
   const get = u => import(u).then(m => { $('wait').textContent = `正在载入 3D 引擎… ${++n}/5`; return m; });
@@ -262,13 +263,13 @@ async function start(saved) {
     const A = [], x0 = f.x||0, y0 = f.y||0;
     const lay = (dx,dy,hx,hy,odd) => { const nr = floor((f.h-hy)/dy+1e-6)+1, nc = floor((f.w-hx)/dx+1e-6)+1; if (nr < 1 || nc < 2) return 0; for (let j=0;j<nr;j++) { const n = nc-(odd && j&1 ? 1 : 0); for (let i=0;i<n;i++) A.push([x0+(i-(n-1)/2)*dx,y0+((nr-1)/2-j)*dy]); } return nr; };
     if (kind === 'diamond') { const a = (size+g)/Math.SQRT2, k = size*Math.SQRT2; if (floor((f.h-k)/a+1e-6)+1 < 2) kind = 'grid'; else { lay(2*a,a,k,k,true); return { A, poly:ngon(4,a), ux:a, uy:a, hole:e => v2(ngon(4,(size/2+e)*Math.SQRT2)), area:size*size }; } }
-    if (kind === 'grid') { const p = size+g, c = { w:size, h:size, r:size*.16 }; lay(p,p,size,size); return { A, poly:ngon(4,p/Math.SQRT2,PI/4), ux:p/2, uy:p/2, hole:e => outl(c,e), area:size*size }; }
-    if (kind === 'slot') { const p = size+2*g, nr = max(1,round(f.h/46)), q = (f.h+2*g)/nr, c = { w:size, h:q-2*g, r:min(size,q-2*g)/2-.02 }; lay(p,q,size,q-2*g); return { A, poly:[[p/2,q/2],[-p/2,q/2],[-p/2,-q/2],[p/2,-q/2]], ux:p/2, uy:q/2, hole:e => outl(c,e), area:c.w*c.h-c.r*c.r*(4-PI) }; }
-    if (kind === 'brick') { const l = size*2.9, p = l+g, q = size+g, c = { w:l, h:size, r:size/2-.02 }; lay(p,q,l,size,true); return { A, poly:[[p/2,q/2],[0,q/2],[-p/2,q/2],[-p/2,-q/2],[0,-q/2],[p/2,-q/2]], ux:p/2, uy:q/2, hole:e => outl(c,e), area:l*size-size*size*.215 }; }
+    if (kind === 'grid') { const p = size+g, c = { w:size, h:size, r:size*.16 }; lay(p,p,size,size); return { A, rc:c, poly:ngon(4,p/Math.SQRT2,PI/4), ux:p/2, uy:p/2, hole:e => outl(c,e), area:size*size }; }
+    if (kind === 'slot') { const p = size+2*g, nr = max(1,round(f.h/46)), q = (f.h+2*g)/nr, c = { w:size, h:q-2*g, r:min(size,q-2*g)/2-.02 }; lay(p,q,size,q-2*g); return { A, rc:c, poly:[[p/2,q/2],[-p/2,q/2],[-p/2,-q/2],[p/2,-q/2]], ux:p/2, uy:q/2, hole:e => outl(c,e), area:c.w*c.h-c.r*c.r*(4-PI) }; }
+    if (kind === 'brick') { const l = size*2.9, p = l+g, q = size+g, c = { w:l, h:size, r:size/2-.02 }; lay(p,q,l,size,true); return { A, rc:c, poly:[[p/2,q/2],[0,q/2],[-p/2,q/2],[-p/2,-q/2],[0,-q/2],[p/2,-q/2]], ux:p/2, uy:q/2, hole:e => outl(c,e), area:l*size-size*size*.215 }; }
     if (kind === 'ball') { size = t/FIX.thick; g = size*(FIX.pitch-1); }
     const p = size+g, off = p/sqrt(3); lay(p,p*sqrt(3)/2,size,size,true); const o = { A, poly:ngon(6,off), ux:p/2, uy:off/2 };
     if (kind === 'ball') { const R = size/2, cc = sqrt(off*off+t*t); return { ...o, ball:size, off, p, area:3*PI*(R*R-cc*cc/4)*t/cc }; }
-    return kind === 'hex' ? { ...o, hole:e => v2(ngon(6,(size/2+e)*2/sqrt(3))), area:size*size*.866 } : { ...o, hole:e => v2(ngon(30,size/2+e)), area:PI*size*size/4 };
+    return kind === 'hex' ? { ...o, hole:e => v2(ngon(6,(size/2+e)*2/sqrt(3))), area:size*size*.866 } : { ...o, round:size, hole:e => v2(ngon(30,size/2+e)), area:PI*size*size/4 };
   }
   /* 单个格子：板面、孔边小倒角、孔壁（越深越暗） */
   function tile(id,q,t) {
@@ -298,13 +299,6 @@ async function start(saved) {
     const make = es => { const pos = [], nor = [], at = (e,i) => [cos(a0+i*PI/2/N)*e[0],e[1],sin(a0+i*PI/2/N)*e[0]]; for (const e of es) for (let i=0;i<N;i++) { const A = prof[e], B = prof[(e+1)%8], c = [[A,i],[B,i],[B,i+1],[A,i+1]]; for (const k of [0,1,2,0,2,3]) { pos.push(...at(c[k][0],c[k][1])); nor.push(...at(nn[e],c[k][1])); } } const g = new T3.BufferGeometry(); g.setAttribute('position',new T3.Float32BufferAttribute(pos,3)); g.setAttribute('normal',new T3.Float32BufferAttribute(nor,3)); return g; };
     mesh(make([0,1,2,3,5,6,7]),m,p,x,y,z); mesh(make([4]),mi,p,x,y,z);
   }
-  /* 包围：左、前、右和四个圆角是一整块，后面收口。rear 是背面两侧收口的宽度 [左,右]，notch 是右侧让开 I/O 窗的 [高度,宽度] */
-  function wrap(p,y0,y1,{ cut, field, mesh:web, rear, notch }) {
-    const { w,d } = S, { T,R,Rb } = L, H = y1-y0, y = (y0+y1)/2, X = w/2-R, Z = d/2-R, Xb = w/2-Rb, Zb = -(d/2-Rb), zm = (Z+Zb)/2; pan(face(p,'front',0,y,d/2),2*X,H,T,{ flush:true, cut });
-    for (const s of [-1,1]) { const f = face(p,s<0?'left':'right',s*w/2,y,zm); if (web) net(f,web.map(([z,v,q]) => [s*(zm-z),v-y,q||0]),T); pan(f,Z-Zb,H,T,{ flush:true, field:field && { ...field, x:s*zm } });
-      bend(p,R,T,H,s*X,y,Z,s<0?PI/2:0,M.alu,M.aluIn); bend(p,Rb,T,H,s*Xb,y,Zb,s<0?PI:-PI/2,M.alu,M.aluIn);
-      const lip = (a,b,n) => pan(face(p,'back',s*(Xb-n/2),(a+b)/2,-d/2),n,b-a,T,{ flush:s<0?[1]:[3] }), n = rear[s<0?0:1]; if (s > 0 && notch) { lip(y0,notch[0],notch[1]); lip(notch[0],y1,n); } else lip(y0,y1,n); }
-  }
   const row2 = (n,pitch,w,h,x=0,y=0) => [...Array(n)].map((_,i) => ({ w, h, r:min(w,h)/2-.02, x:x+(i-(n-1)/2)*pitch, y }));
   const slots = (nx,ny,px,py,w,h,x=0,y=0) => { const a = []; for (let i=0;i<nx;i++) for (let j=0;j<ny;j++) a.push(rect(w,h,x+(i-(nx-1)/2)*px,y+(j-(ny-1)/2)*py,min(w,h)/2-.02)); return a; };
   const screw = (p,k,x,y,z,r=2.7,m=M.zinc) => { const g = face(p,k,x,y,z); cyl(g,m,r,1.3,0,0,.6,'z',r*.86,20); cyl(g,M.hole,r*.42,.5,0,0,1.15,'z',r*.42,6); return g; };
@@ -320,17 +314,15 @@ async function start(saved) {
   function fan(p,size,x,y,z,ax='z') { const g = new Group(), ro = new Group(), k = size/92; g.position.set(x,y,z); g.scale.set(k,k,size < 60 ? .8 : 1); if (ax==='y') g.rotation.x = -PI/2; mesh(FAN.frame,M.dark,g); mesh(FAN.blades,M.blade,ro); mesh(FAN.hub,M.dark,ro); mesh(FAN.cap,M.silver,ro,0,0,5.7); mesh(FAN.ring,M.blade,ro,0,0,5.8); for (const a of [0,PI/2]) mesh(FAN.strut,M.dark,g,0,0,-6).rotation.z = a+PI/4; g.add(ro); rotors.push(ro); p.add(g); return g; }
 
   /* ---------- 尺寸推算 ---------- */
-  const plateT = () => FIX.plate;
-  function layout() { const { w,h,d,slots } = S, F = FIX, T = plateT(), iw = w/2-T, fl = 2*T, zi = -d/2+2*T, zr = -d/2+T+.5, zb = zi+F.edge, zt = zb+F.board, zf = d/2-T;
-    /* 包围底边的耳朵垫在底板下面，所以底板抬高一个板厚：fl 是底板上表面。下舱净高：电源和卡槽谁高听谁的，再留 1 mm 给延长线 */
-    const deck = round((max(F.psu[1]+F.lift+1.5,slots*F.slot+3.86)+1)*10)/10, tray = fl+deck+F.tray, yb = tray+F.standoff+F.pcb, room = h-T-F.air-yb-F.cpu, yl = round((tray+F.skirt-49.1)*10)/10;
-    /* bo 是主板左右偏移：标准 I/O 窗中心比主板右偏 8.07，把主板往左移同样多，窗口就在背面居中。左边要给延长线留 21.7 mm，机箱窄时只能少移。
-       wr 是窗口右边缘。后面圆角 Rb 给窗口和收口让位，够宽就和前面一样大；xw 是背板半宽 */
-    const bo = -min(F.io[2],max(0,iw-98.7)), wr = F.io[2]+F.io[0]/2+bo, R = max(min(S.rad,w/2-84),T+.6), Rb = min(R,max(F.back,w/2-F.lip-2.55-wr)), xw = w/2-Rb-.5, mv = min(3.8,max(0,w/2-100)), px = 37.25+mv;
-    /* 半高挡板：xt 是折耳根部，bz 是挡板外表面（也就是卡槽背板的内面），xf 是金手指末端，slotC 是每个槽挡板的中线 */
-    /* 背面螺丝：上下舱各四颗，离各自上下边都是 9 mm。wide 是左后角放得下固定片；放不下时下舱改用底面四颗，上舱右边让开 I/O 窗 */
-    const xt = -85.6+mv, wide = xw+xt-2.2 >= 6.5, ys = xw-4.8, yhi = [w/2-Rb-F.lip < wr+2.5 ? yb-F.io[3]+F.io[1]+10 : yl+S.gap+9,h-9], ylo = wide ? [9,yl-9] : [], bz = -d/2+F.recess, xf = xt+68.09, slotC = k => fl+12.01+k*F.slot;
-    return { T, iw, fl, zi, zr, zb, zt, zf, deck, tray, yl, yu:yl+S.gap, yb, room, wide, ys, yhi, ylo, bo, wr, R, Rb, xw, px, pz:zi+.05, xt, bz, xf, slotC, yc:slotC(slots-1)+7.155, zs:bz+89.05, card:floor(zf-bz-15.9), cooler:min(F.cooler,max(37,room)), lift:F.pad, under:fl+F.lift, stds:F.holes.map(([x,z]) => [x+bo,zb+z]) }; }
+    function layout() { const { w,h,d,slots } = S, F = FIX, T = F.plate, Ti = F.tray, iw = w/2-T, fl = T+Ti, zi = -d/2+T+Ti, zr = -d/2+T+.5, zb = zi+F.edge, zt = zb+F.board, zf = d/2-T;
+    /* 包围底边的耳朵垫在底板下面，所以底板抬高一个外壳板厚：fl 是底板上表面，top 是托板下表面 */
+    const deck = round((max(F.psu[1]+F.lift+1.5,slots*F.slot+3.86)+1)*10)/10, top = fl+deck, tray = top+Ti, yb = tray+F.standoff+F.pcb, room = h-T-F.air-yb-F.cpu, yl = round((tray+1.1)*10)/10, yu = yl+S.gap;
+    /* bo：标准 I/O 窗中心比主板右偏 8.245，主板往左移同样多，窗口就在背面居中。xw 是背板半宽，ys 是背面螺丝离中线 */
+    const R = S.rad, bo = -F.io[2], xw = w/2-R-.5, ys = xw-4.8, px = 42.05, xt = -80.8, xl = 83.5;
+    /* 半高挡板：xt 是折耳根部，bz 是挡板外表面（也就是卡槽背板的内面），xf 是金手指末端，slotC 是每个槽挡板的中线；xl 是下包围背面收口的内边 */
+    const bz = -d/2+F.recess, xf = xt+68.09, slotC = k => fl+12.01+k*F.slot, sz = d/2-17;
+    return { T, Ti, iw, fl, zi, zr, zb, zt, zf, deck, top, tray, yl, yu, yb, room, bo, R, Rb:R, xw, ys, xl, sz, yhi:[yu+9.9,h-9.9], ylo:[9.9,yl-9.9], px, pz:zi+.05, xt, bz, xf, slotC, yc:slotC(slots-1)+7.155, zs:bz+89.05, card:floor(zf-bz-15.9), cooler:min(F.cooler,max(37,room)), lift:F.pad, under:fl+F.lift, stds:F.holes.map(([x,z]) => [x+bo,zb+z]),
+      ex:w/2-7.7, ez:[-62,62], lugX:w/2-9, lugZ:50, hold:[[-(w/2-14),sz],[w/2-14,sz],[xt+19,bz-7.2],[xt+67,bz-7.2],[xw-5.2,zi+6.4]] }; }
   /* 柔和的接触阴影：底座缝隙里一层，桌面上一层 */
   const blur = (w,d,out,edge,r) => { const n = 128, c = document.createElement('canvas'), x = c.getContext('2d'); c.width = c.height = n; const im = x.createImageData(n,n), f = (x,y) => { const a = abs(x)-w/2+r, b = abs(y)-d/2+r, t = min(1,max(0,(r-Math.hypot(max(a,0),max(b,0))-min(max(a,b),0))/edge/2+.5)); return t*t*(3-2*t); }; for (let j=0;j<n;j++) for (let i=0;i<n;i++) im.data[(j*n+i)*4+3] = 255*f(((i+.5)/n-.5)*(w+2*out),((j+.5)/n-.5)*(d+2*out)); x.putImageData(im,0,0); return new T3.CanvasTexture(c); };
   let soft = [], nets = [];
@@ -348,68 +340,158 @@ async function start(saved) {
   const post = (id,x,y0,y1,z,to,o) => { const p = part(id,to,o); cyl(p,M.brass,2.9,y1-y0,x,(y0+y1)/2,z,'y',2.9,6); for (const y of [y0+.1,y1-.1]) cyl(p,M.hole,1.3,.23,x,y,z,'y'); };
   const bore = (x,y) => ({ w:3.2, h:3.2, r:1.58, x, y });
 
-  /* ---------- 上舱外壳：顶盖平压在包围上，两件合成一个罩子整个往上提 ---------- */
+  /* ---------- 钣金定义：五个件都从这里来，网页模型、展开图和孔位核对用的是同一份数据 ----------
+     一个面用世界坐标画轮廓，画到折弯的外尖角为止；fold 在一条边上折 90°，dir 为 1 朝料厚方向折，-1 朝反方向折 */
+  const vd = (a,b) => a[0]*b[0]+a[1]*b[1]+a[2]*b[2], va = (a,b,k=1) => [a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k], vx = (a,b) => [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+  const area2 = l => l.reduce((a,p,i) => { const q = l[(i+1)%l.length]; return a+p[0]*q[1]-q[0]*p[1]; },0)/2;
+  const HOLE = { pem:['M3 压铆螺母（S-M3-1）',4.22], clr:['M3 过孔',3.6], so:['M3 压铆螺柱，全长 10、高出板面 8.8（SO-M3-10）',4.22], stud:['M3 平头压铆螺钉，长 8（FH-M3-8）',3], tap:['6-32 翻边攻牙（2.71 是翻边后内径，预冲孔由厂家定）',2.71], no6:['6-32 过孔',4.3], clip:['球头卡扣孔，按实物改',3.4] };
+  function sheet(id,name,t) {
+    const sh = { id, name, t, faces:[] };
+    sh.face = (label,O,ex,ey,up) => { const f = { sh, label, O, ex, ey, n:vx(ex,ey), up, loops:[], holes:[], folds:[] }; sh.faces.push(f);
+      f.uv = P => { const q = va(P,O,-1); return [vd(q,ex),vd(q,ey)]; }; f.xyz = (u,v,w=0) => va(va(va(O,ex,u),ey,v),f.n,w);
+      f.loop = pts => { let l = pts.map(P => [...f.uv(P),P[3]||0]); if ((area2(l) > 0) !== !f.loops.length) l.reverse(); f.loops.push(l); return f; };
+      f.hole = (kind,P,joint) => { f.holes.push({ kind, d:HOLE[kind][1], c:f.uv(P), joint }); return f; };
+      f.rect = (P,ax,a,ay,b,r) => f.loop([[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j]) => [...va(va(P,ax,i*a/2),ay,j*b/2),r]));
+      f.fold = (label,P,Q,dir,ri=FIX.ri) => { const a = f.uv(P), b = f.uv(Q), is = (v,c) => abs(v[0]-c[0]) < 1e-6 && abs(v[1]-c[1]) < 1e-6; let L0, i;
+        for (const l of f.loops) for (let k=0;k<l.length;k++) { const u = l[k], v = l[(k+1)%l.length]; if (is(u,a) && is(v,b) || is(u,b) && is(v,a)) { L0 = l; i = k; } } if (!L0) throw Error(`${id}/${label}：找不到折弯边`);
+        const p = L0[i], q = L0[(i+1)%L0.length], len = Math.hypot(p[0]-q[0],p[1]-q[1]), e2 = [(p[0]-q[0])/len,(p[1]-q[1])/len], o2 = [-e2[1],e2[0]], w2 = v => va([ex[0]*v[0],ex[1]*v[0],ex[2]*v[0]],ey,v[1]), e = w2(e2), o = w2(o2), W = f.xyz(q[0],q[1]), s0 = ri+t, BA = PI/2*(ri+FIX.kf*t);
+        const c = sh.face(label,dir > 0 ? W : va(va(W,f.n,t),o,-t),e,f.n.map(v => v*dir),[0,1,0]); c.mould = { s:s0 }; f.folds.push({ child:c, loop:L0, i, q, len, e2, o2, dir, ri, s:s0, BA, BD:2*s0-BA, cross:[], e, o, N:f.n.map(v => v*dir), W:dir > 0 ? W : va(W,f.n,t) }); return c; };
+      /* 折弯切线以外的部分去掉，剩下平的一块 */
+      f.trim = () => f.loops.map(l => { const m = l.map(v => [...v]); for (const k of f.folds) if (k.loop === l) for (const j of [k.i,(k.i+1)%l.length]) { m[j][0] -= k.s*k.o2[0]; m[j][1] -= k.s*k.o2[1]; } if (f.mould) for (const v of m) if (abs(v[1]) < 1e-6) v[1] = f.mould.s; return m; });
+      return f; };
+    return sh;
+  }
+  /* 一条边上的折耳：c 是中心，h 是半宽，两边各切一个止裂槽。at(a, 离边多深) 返回世界坐标 */
+  const tabs = (cs,h,dep,at) => cs.flatMap(c => [[c-h-FIX.relief,0],[c-h-FIX.relief,dep],[c-h,dep],[c-h,0],[c+h,0],[c+h,dep],[c+h+FIX.relief,dep],[c+h+FIX.relief,0]].map(([a,b]) => at(a,b)));
+  function sheets() {
+    const { w,h,d,slots } = S, { T,Ti,iw,fl,top,tray,yl,yu,yb,zi,zb,zt,zf,bo,R,xw,ys,xl,sz,yhi,ylo,px,pz,xt,bz,xf,slotC,yc,zs,under,stds,ex,ez,lugX,lugZ,hold } = L, W = w/2, D = d/2, X3 = [1,0,0], Y3 = [0,1,0], Z3 = [0,0,1], dep = 2*T+.3, s = FIX.ri+Ti, g = s+.3;
+    /* 顶盖 */
+    const lid = sheet('top','顶盖',T), lf = lid.face('平板',[0,h,0],X3,Z3); lf.loop([[-W,h,D,R],[W,h,D,R],[W,h,-D,R],[-W,h,-D,R]]); lf.field = { c:[0,h,0], w:w-27, h:d-27, kind:S.ptop, size:S.stop };
+    const ears = [...[-1,1].flatMap(q => ez.map(z => [q*ex,z,'x']))]; ears.forEach(([x,z],i) => lf.hole('stud',[x,h,z],'顶盖'+(i+1)));
+    /* 包围：前、左右、背面收口，四个竖折弯的外圆角是 R */
+    const wrap = (id,name,y0,y1,inner,lugs) => { const sh = sheet(id,name,T), up = id === 'ush', fr = sh.face('前面',[0,0,D],Y3,X3,Y3), side = {}; fr.loop([[-W,y0,D],[-W,y1,D],[W,y1,D],[W,y0,D]]);
+      for (const q of [-1,1]) { const nm = q < 0 ? '左' : '右', f = side[q] = fr.fold(nm+'面',[q*W,y0,D],[q*W,y1,D],1,R-T), x = q*W;
+        f.loop([[x,y0,D],[x,y1,D],...(up ? tabs([...ez].reverse().map(v => -v),7,dep,(a,b) => [x,y1-b,-a]) : []),[x,y1,-D],[x,y0,-D],...(up ? [] : tabs([lugZ],7,dep,(a,b) => [x,y0+b,a]))]);
+        const b = f.fold(nm+'后收口',[x,y0,-D],[x,y1,-D],1,R-T); b.loop([[x,y0,-D],[x,y1,-D],[q*inner,y1,-D,1],[q*inner,y0,-D,1]]); for (const v of up ? yhi : ylo) b.hole('clr',[q*ys,v,-D],`${up ? '上' : '下'}舱背面${nm}${v < (y0+y1)/2 ? '下' : '上'}`);
+        if (!up) { const e = f.fold(nm+'底耳',[x,y0,lugZ-7],[x,y0,lugZ+7],1,T); e.loop([[x,y0,lugZ-7],[x,y0,lugZ+7],[q*(W-14.5),y0,lugZ+7,2],[q*(W-14.5),y0,lugZ-7,2]]); e.hole('clr',[q*lugX,y0,lugZ],'底面'+nm); }
+        else for (const z of ez) { const e = f.fold(`${nm}顶耳`,[x,y1,z-7],[x,y1,z+7],1,T); e.loop([[x,y1,z-7],[x,y1,z+7],[q*(W-12.5),y1,z+7,2],[q*(W-12.5),y1,z-7,2]]); e.hole('clr',[q*ex,y1,z],'顶盖'+(ears.findIndex(a => a[0] === q*ex && a[1] === z)+1)); }
+        if (id === 'lsh' || S.upper) f.field = { c:[x,(y0+y1)/2,0], w:d-52, h:y1-y0-(up ? 20 : 15), kind:S.pside, size:S.sside }; }
+      return { sh, fr }; };
+    const U = wrap('ush','上包围',yu,h-T,W-R-10), B = wrap('lsh','下包围',0,yl,xl), kk = w/180, sy = yl/2+1; for (const [x,a,b,r] of [[-54,14.4,6.8,.9],[-32,14.4,6.8,.9],[-6,9.8,4,1.98],[13,7,7,3.49],[36,14.6,14.6,1.8],[53,2.8,2.8,1.39]]) B.fr.rect([x*kk,sy,D],X3,a,Y3,b,r);
+
+    /* 底板 */
+    const X = iw-.3, Z1 = zf-.3, zr = zi-Ti, zc = zi+R+.7, zw = bz-Ti, x0 = xt+g, xc = xt+80.6, xe = xc-1.2, xp = max(xw-12,89.9), Xs = W-6.4, rc = R-T+.3, n0 = -54*kk-15, n1 = 36*kk+15, zn = zf-17.6, xs = xf+5, H = yc-5-T, half = 59, BD = 2*s-PI/2*(FIX.ri+FIX.kf*Ti);
+    const F = sheet('floor','底板＋下背板',Ti), a = F.face('底面',[0,T,0],Z3,X3), y = T, foot = q => { const o = [[q*X,y,sz-7.5],[q*(Xs-g),y,sz-7.5],[q*(Xs-g),y,sz-6],[q*Xs,y,sz-6],[q*Xs,y,sz+6],[q*(Xs-g),y,sz+6],[q*(Xs-g),y,sz+7.5],[q*X,y,sz+7.5]]; return q > 0 ? o : o.reverse(); };
+    a.loop([[-X,y,zc,1],[-xw,y,zc],[-xw,y,zr],[-xp,y,zr],[-xp,y,bz+4,1],[x0,y,bz+4],[x0,y,zw],[xe,y,zw],[xe,y,zw+g],[xc,y,zw+g],[xc,y,zr],[xw,y,zr],[xw,y,zc],[X,y,zc,1],...foot(1),[X,y,Z1,rc],[n1,y,Z1,1],[n1,y,zn,3],[n0,y,zn,3],[n0,y,Z1,1],[-X,y,Z1,rc],...foot(-1)]);
+    const slotv = (cx,cz) => a.rect([cx,y,cz],X3,7,Z3,42,3.48); for (const c of [pz+113.8,pz+59.8]) for (let i=-2;i<3;i++) slotv(px+i*13,c); for (const c of [zs+22,zs-32]) for (let i=-1;i<2;i++) if (xt+17+i*13+5.5 < xs-(H-BD)-1.5) slotv(xt+17+i*13,c);
+    for (const q of [-1,1]) a.hole('pem',[q*lugX,y,lugZ],'底面'+(q < 0 ? '左' : '右'));
+    a.loop([[xs,y,zs-half],[xs,y,zs+half],[xs+g,y,zs+half],[xs+g,y,zs+half+FIX.relief],[xs-(H-BD)-1.5,y,zs+half+FIX.relief,1],[xs-(H-BD)-1.5,y,zs-half-FIX.relief,1],[xs+g,y,zs-half-FIX.relief],[xs+g,y,zs-half]]);
+    const st = a.fold('延长线立片',[xs,y,zs-half],[xs,y,zs+half],1); st.loop([[xs,T,zs-half],[xs,T,zs+half],[xs,T+H,zs+half,2],[xs,T+H,zs-half,2]]); for (const q of [-1,0,1]) st.rect([xs,T+H/2+1,zs+q*30],Z3,22,Y3,H-17,2); for (const q of [-1,1]) st.rect([xs,T+H-13,zs+q*54],Z3,3.4,Y3,12,1.69);
+    /* 电源背板：孔位来自 Intel PSU 设计指南的 Flex ATX 图。从背面看，原点在电源左下角 */
+    const P = a.fold('电源背板',[xc,y,zr],[xw,y,zr],1), Q = (u,v,r=0) => [px+FIX.psu[0]/2-u,under+v,zr,r]; P.loop([[xc,T,zr],[xw,T,zr],[xw,top,zr],[xw-10.4,top,zr],[xw-10.4,top-g,zr],[xw-11.9,top-g,zr],[xw-11.9,top-.2,zr],[xc,top-.2,zr,1]]);
+    P.loop([Q(9.4,1.5,1),Q(60.5,1.5,1),Q(60.5,6.2,.6),Q(64.15,6.2,.4),Q(64.15,1.35,2.1),Q(68.45,1.35,2.1),Q(68.45,6.2,.4),Q(74.95,6.2,.4),Q(74.95,2.45,2.1),Q(80,2.45,2.1),Q(80,39.7,1),Q(9.4,39.7,1),Q(9.4,32.5,.6),Q(1.5,32.5,1),Q(1.5,8.3,1),Q(9.4,8.3,.6)]);
+    P.hole('no6',Q(5.5,36.4),'电源上'); P.hole('no6',Q(5.5,4.4),'电源下'); for (const [i,v] of ylo.entries()) P.hole('pem',[ys,v,zr],'下舱背面右'+'下上'[i]);
+    const pt = P.fold('电源背板顶边',[xw-10.4,top,zr],[xw,top,zr],1); pt.loop([[xw-10.4,top,zr],[xw,top,zr],[xw,top,zi+11.4,1],[xw-10.4,top,zi+11.4,1]]); pt.hole('pem',[hold[4][0],top,hold[4][1]],'托板5');
+    /* 左后角固定片 */
+    const po = a.fold('左后固定片',[-xw,y,zr],[-xp,y,zr],1); po.loop([[-xw,T,zr],[-xp,T,zr],[-xp,top-.2,zr,1],[-xw,top-.2,zr,1]]); for (const [i,v] of ylo.entries()) po.hole('pem',[-ys,v,zr],'下舱背面左'+'下上'[i]);
+    /* 卡槽背板：每槽一个开口，右边折出门形小耳，挡板舌片从门洞穿过去；左边往后折一条边锁挡板 */
+    const V = a.fold('卡槽背板',[x0,y,zw],[xe,y,zw],1), yt = top-3, y4 = T+s+.5, E = xt+71.9; V.loop([[x0,T,zw],[xe,T,zw],[xe,top,zw],[xt+14,top,zw],[xt+14,top-g,zw],[xt+12.5,top-g,zw],[xt+12.5,top-.2,zw],[x0,top-.2,zw,1],[x0,yt,zw],[xt,yt,zw],[xt,y4,zw],[x0,y4,zw]]);
+    for (let i=0;i<slots;i++) { const c = slotC(i), m = xt+64.5; V.loop([[xt+3.7,c-7.3,zw,.8],[m,c-7.3,zw],[m,c-8.7,zw,.5],[E+g,c-8.7,zw,.3],[E+g,c-7.6,zw],[E,c-7.6,zw],[E,c+7.6,zw],[E+g,c+7.6,zw],[E+g,c+8.7,zw,.3],[m,c+8.7,zw,.5],[m,c+7.3,zw],[xt+3.7,c+7.3,zw,.8]]);
+      const e = V.fold(`舌片耳${i+1}`,[E,c-7.6,zw],[E,c+7.6,zw],1); e.loop([[E,c-7.6,zw],[E,c+7.6,zw],[E,c+7.6,bz+6.6,1],[E,c-7.6,bz+6.6,1]]); const k = V.folds.at(-1), u = [c-5.35,c+5.35].map(v => e.uv([E,v,zw])[0]).sort((m,n) => m-n); k.cross.push({ u0:u[0], u1:u[1] }); e.door = { u0:u[0], u1:u[1], v:Ti+1.7 };
+      /* 舌片末端往外弯约 5°，所以缝从小耳一直切到背板右边缘 */
+      const q0 = V.uv([xe,c-5.35,zw]), q1 = V.uv([xe,c+5.35,zw]), uE = V.uv([E,c,zw])[0], sg = Math.sign(uE-q0[0]); (V.slits ||= []).push({ u:q0[0], v:[q0[1],q1[1]].sort((m,n) => m-n), to3:uE-sg*(s+.9), to:uE+sg*(Ti+1.7-k.BD) }); }
+    const hf = V.fold('挡板折边',[xt,y4,zw],[xt,yt,zw],-1); hf.loop([[xt,y4,bz],[xt,yt,bz],[xt,yt,bz-9.4,1.5],[xt,T+.1,bz-9.4,1],[xt,T+.1,bz-3.4],[xt,y4,bz-3.4]]); for (let i=0;i<slots;i++) hf.hole('tap',[xt,slotC(i)-8.34,bz-6.35],'挡板'+(i+1));
+    const vt = V.fold('卡槽背板顶边',[xt+14,top,zw],[xe,top,zw],-1); vt.loop([[xt+14,top,bz],[xe,top,bz],[xe,top,bz-12.9,1],[xt+14,top,bz-12.9,1]]); for (const i of [2,3]) vt.hole('pem',[hold[i][0],top,hold[i][1]],'托板'+(i+1));
+    for (const q of [-1,1]) { const nm = q < 0 ? '左' : '右', v = a.fold(nm+'前支耳',[q*Xs,y,sz-6],[q*Xs,y,sz+6],1); v.loop([[q*Xs,T,sz-6],[q*Xs,T,sz+6],[q*Xs,top,sz+6],[q*Xs,top,sz-6]]); const f = v.fold(nm+'前支耳顶边',[q*Xs,top,sz-6],[q*Xs,top,sz+6],1); f.loop([[q*Xs,top,sz-6],[q*Xs,top,sz+6],[q*(Xs-13.2),top,sz+6,1],[q*(Xs-13.2),top,sz-6,1]]); f.hole('pem',[q*(W-14),top,sz],'托板'+(q < 0 ? 1 : 2)); }
+
+    /* 托板 */
+    const N = sheet('tray','托板＋主板背板',Ti), b = N.face('托面',[0,top,0],Z3,X3), yy = top, zT = zf-6.2, xT = W-21, xi = 78+bo, xj = 78-bo, xq = 85.5-bo, z1 = zb+41, z2 = zb+156.5, z3 = zt+2.1, mid = zb+94.5, nk = q => { const o = [[q*(xT+6.5),yy,Z1],[q*(xT+6.5),yy,zT-g],[q*(xT+5),yy,zT-g],[q*(xT+5),yy,zT],[q*(xT-5),yy,zT],[q*(xT-5),yy,zT-g],[q*(xT-6.5),yy,zT-g],[q*(xT-6.5),yy,Z1]]; return q > 0 ? o : o.reverse(); };
+    b.loop([[-xw,yy,zr],[xw,yy,zr],[xw,yy,zc],[X,yy,zc,1],[X,yy,z1,1],[xi+6,yy,z1,3],[xi,yy,z2,3],[X,yy,z2,1],[X,yy,Z1,rc],...nk(1),[bo+74,yy,Z1,1],[bo+74,yy,z3,3],[bo+8,yy,z3,3],[bo+8,yy,Z1,1],[bo-8,yy,Z1,1],[bo-8,yy,z3,3],[bo-66,yy,z3,3],[bo-66,yy,Z1,1],...nk(-1),[-X,yy,Z1,rc],[-X,yy,z2,1],[-xj,yy,z2,3],[-xj,yy,z1,3],[-xq,yy,z1,2],[-xq,yy,zb+20,3],[-X,yy,zb+20,1],[-X,yy,zc,1],[-xw,yy,zc]]);
+    b.rect([bo,yy,mid],X3,90,Z3,114,5); for (const q of [-1,1]) for (const e of [-7,7]) b.rect([q*62+bo+e,yy,mid],X3,8,Z3,100,3.98);
+    stds.forEach(([x,z],i) => b.hole('so',[x,yy,z],'主板 '+'CFHJ'[i])); hold.forEach(([x,z],i) => b.hole('clr',[x,yy,z],'托板'+(i+1)));
+    const y1 = h-T-.3, [iow,ioh,iox,iod] = FIX.io, v0 = yb-iod, bp = b.fold('主板背板',[-xw,yy,zr],[xw,yy,zr],1); bp.loop([[-xw,top,zr],[xw,top,zr],[xw,y1,zr,1],[-xw,y1,zr,1]]); bp.rect([iox+bo,v0+ioh/2,zr],X3,iow,Y3,ioh,.8);
+    for (const q of [-1,1]) for (const [i,v] of yhi.entries()) bp.hole('pem',[q*ys,v,zr],`上舱背面${q < 0 ? '左' : '右'}${'下上'[i]}`);
+    const va0 = v0+ioh+4, va1 = y1-6; bp.field = { c:[0,(va0+va1)/2,zr], w:2*(xw-11.5), h:va1-va0, kind:S.ptop, size:S.stop };
+    for (const q of [-1,1]) { const f = b.fold((q < 0 ? '左' : '右')+'卡扣片',[q*(xT-5),yy,zT],[q*(xT+5),yy,zT],1); f.loop([[q*(xT-5),top,zT],[q*(xT+5),top,zT],[q*(xT+5),tray+15,zT,2],[q*(xT-5),tray+15,zT,2]]); f.hole('clip',[q*xT,tray+9,zT],'卡扣'+(q < 0 ? '左' : '右')); }
+    return [lid,U.sh,N,B.sh,F];
+  }
+  /* 画出一个钣金件：每个面一块平板，折弯处画真实的圆弧 */
+  function drawSheet(p,sh) { let open = 0;
+    for (const f of sh.faces) { const zA = f.n.map(v => -v), yA = abs(f.n[1]) > .5 ? [0,0,-1] : [0,1,0], xA = vx(yA,zA), g = new Group(), m = new T3.Matrix4().makeBasis(V(...xA),V(...yA),V(...zA)).setPosition(...f.O); g.applyMatrix4(m); p.add(g);
+      const to = v => { const q = va(f.xyz(v[0],v[1]),f.O,-1); return [vd(q,xA),vd(q,yA),v[2]||0]; }, ring = l => { const a = l.map(to); return poly(area2(a) > 0 ? a : a.reverse()); }, [outer0,...inner] = f.trim(), outer = slitted(f,outer0,'to3',true), fd = f.field && f.field.h > 0 && (() => { const [x,y] = to(f.uv(f.field.c)); return { ...f.field, x, y }; })();
+      open += pan(g,0,0,sh.t,{ pts:ring(outer), cut:[...inner.map(l => ({ r:.1, pts:ring(l) })),...f.holes.map(o => { const [x,y] = to(o.c); return { w:o.d, h:o.d, r:o.d/2-.01, x, y }; })], field:fd||undefined }) || 0;
+      for (const k of f.folds) { const pos = [[],[]], nor = [[],[]], n = k.ri > 2 ? 10 : 5, at = (u,r,a) => { const c = va(va(va(k.W,k.e,u),k.o,-k.s),k.N,k.s), q = va(k.o.map(v => v*sin(a)),k.N,-cos(a)); return [va(c,q,r),q]; };
+        const quad = (i,v,N) => { const c = vx(va(v[1],v[0],-1),va(v[2],v[0],-1)), o = vd(c,N[0]) < 0 ? [0,2,1,0,3,2] : [0,1,2,0,2,3]; for (const j of o) { pos[i].push(...v[j]); nor[i].push(...N[j]); } };
+        const cuts = [0,...k.cross.flatMap(c => [c.u0,c.u1]),k.len]; for (let c=0;c<cuts.length;c+=2) { const [u0,u1] = [cuts[c],cuts[c+1]]; for (let j=0;j<n;j++) { const a0 = j*PI/2/n, a1 = (j+1)*PI/2/n; for (const [i,r] of [[0,k.s],[1,k.ri]]) { const v = [at(u0,r,a0),at(u1,r,a0),at(u1,r,a1),at(u0,r,a1)]; quad(i,v.map(q => q[0]),v.map(q => i ? q[1].map(z => -z) : q[1])); }
+          for (const [u,sg] of [[u0,-1],[u1,1]]) { const v = [at(u,k.s,a0),at(u,k.ri,a0),at(u,k.ri,a1),at(u,k.s,a1)].map(q => q[0]), N = k.e.map(z => z*sg); quad(0,v,[N,N,N,N]); } } }
+        pos.forEach((a,i) => { const g = new T3.BufferGeometry(); g.setAttribute('position',new T3.Float32BufferAttribute(a,3)); g.setAttribute('normal',new T3.Float32BufferAttribute(nor[i],3)); mesh(g,i ? M.aluIn : M.alu,p); }); } }
+    return open; }
+
+  /* 边上的缝：沿一条边插入往里凹的四个点。key 选 3D 用的深度还是展开图用的深度 */
+  const slitPts = (f,a,b,key) => (f.slits||[]).filter(q => abs(a[0]-q.u) < 1e-6 && abs(b[0]-q.u) < 1e-6).map(q => b[1] > a[1] ? [[q.u,q.v[0]],[q[key],q.v[0]],[q[key],q.v[1]],[q.u,q.v[1]]] : [[q.u,q.v[1]],[q[key],q.v[1]],[q[key],q.v[0]],[q.u,q.v[0]]]).sort((m,n) => (m[0][1]-n[0][1])*(b[1]-a[1])).flat().map(p => [...p,0]);
+  const slitted = (f,l,key,door) => l.flatMap((a,i) => { const b = l[(i+1)%l.length], d = f.door, v = f.mould?.s; return [a,...slitPts(f,a,b,key),...(door && d && abs(a[1]-v) < 1e-6 && abs(b[1]-v) < 1e-6 ? [[d.u0,v,0],[d.u0,d.v,0],[d.u1,d.v,0],[d.u1,v,0]] : [])]; });
+
+  /* ---------- 展开图和孔位核对 ----------
+     展开：子面沿折弯边摊平，离外尖角的距离减去折弯扣除 BD。图是从折弯内侧看的 */
+  function flatten(sh) { const o = { sh, loops:[], holes:[], cells:[], bends:[] };
+    const kid = (k,map) => (u,v) => map(k.q[0]+k.e2[0]*u+k.o2[0]*(v-k.BD),k.q[1]+k.e2[1]*u+k.o2[1]*(v-k.BD));
+    const ring = (f,l,map) => { const out = [], n = l.length, hit = i => f.folds.find(k => k.loop === l && k.i === i), low = v => f.mould && l === f.loops[0] && abs(v[1]) < 1e-6; let st = 0; if (f.mould && l === f.loops[0]) st = (l.findIndex((v,i) => low(v) && low(l[(i+1)%n]))+1)%n;
+      for (let j=0;j<n;j++) { const i = (st+j)%n, a = l[i], b = l[(i+1)%n]; if (!low(a) && !hit(i) && !hit((i+n-1)%n)) out.push([...map(a[0],a[1]),a[2]||0]); const k = hit(i); if (k) out.push(...ring(k.child,k.child.loops[0],kid(k,map))); else for (const p of slitPts(f,a,b,'to')) out.push([...map(p[0],p[1]),0]); } return out; };
+    const walk = (f,map) => { f.loops.forEach((l,i) => { if (i || !f.mould) o.loops.push(ring(f,l,map)); });
+      for (const h of f.holes) o.holes.push({ ...h, face:f.label, p:map(h.c[0],h.c[1]) });
+      if (f.field?.h > 0) { const zA = f.n.map(v => -v), yA = abs(f.n[1]) > .5 ? [0,0,-1] : [0,1,0], xA = vx(yA,zA), q = tiles(f.field.kind,f.field.size,S.web,{ w:f.field.w, h:f.field.h },sh.t), to = (x,y) => map(...f.uv(va(va(f.field.c,xA,x),yA,y)));
+        const shape = q.rc ? [[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j]) => [i*q.rc.w/2,j*q.rc.h/2,q.rc.r]) : q.round ? 0 : q.hole(0).map(v => [v.x,v.y,0]); for (const [x,y] of q.A) o.cells.push(shape ? { pts:shape.map(([u,v,r]) => [...to(x+u,y+v),r]) } : { p:to(x,y), d:q.round }); }
+      for (const k of f.folds) { const v = k.BD-k.s+k.BA/2, m = kid(k,map), seg = (a,b) => [m(a,v),m(b,v)], cut = [0,...k.cross.flatMap(c => [c.u0,c.u1]),k.len]; for (let i=0;i<cut.length;i+=2) o.bends.push({ name:k.child.label, up:k.dir > 0, ri:k.ri, BD:k.BD, len:cut[i+1]-cut[i], seg:seg(cut[i],cut[i+1]) }); walk(k.child,m); } };
+    walk(sh.faces[0],(u,v) => [u,v]); { const l = o.loops[0], sp = i => max(...l.map(p => p[i]))-min(...l.map(p => p[i])); if (sp(1) > sp(0)) for (const p of [...o.loops.flat(),...o.holes.map(h => h.p),...o.cells.flatMap(c => c.pts||[c.p]),...o.bends.flatMap(b => b.seg)]) [p[0],p[1]] = [p[1],-p[0]]; }
+    const all = o.loops[0], x0 = min(...all.map(p => p[0])), y0 = min(...all.map(p => p[1])), mv = p => { p[0] -= x0; p[1] -= y0; }; o.loops.flat().forEach(mv); o.holes.forEach(h => mv(h.p)); o.cells.forEach(c => c.pts ? c.pts.forEach(mv) : mv(c.p)); o.bends.forEach(b => b.seg.forEach(mv));
+    o.w = max(...all.map(p => p[0])); o.h = max(...all.map(p => p[1])); return o; }
+  /* 圆角顶点换成“直线＋圆弧”，每点 [x,y,bulge]，DXF 和 SVG 共用 */
+  const arcs = l => l.flatMap(([x,y,r],i) => { const P = l[(i+l.length-1)%l.length], N = l[(i+1)%l.length], a = Math.hypot(P[0]-x,P[1]-y), b = Math.hypot(N[0]-x,N[1]-y), p = [(P[0]-x)/a,(P[1]-y)/a], n = [(N[0]-x)/b,(N[1]-y)/b], th = Math.acos(min(1,max(-1,p[0]*n[0]+p[1]*n[1]))); if (r < .05 || th > 3.1) return [[x,y,0]]; const t = min(r/Math.tan(th/2),a*.4999,b*.4999); return [[x+p[0]*t,y+p[1]*t,Math.tan((PI-th)/4)*(p[0]*n[1]-p[1]*n[0] < 0 ? 1 : -1)],[x+n[0]*t,y+n[1]*t,0]]; });
+  function dxf(o) { const L0 = [], put = (...a) => { for (let i=0;i<a.length;i+=2) L0.push(a[i],a[i+1]); }, f = v => v.toFixed(4), lays = [['CUT',7,'CONTINUOUS'],['BEND_UP',1,'DASHED'],['BEND_DOWN',5,'DASHED'],['TAP_6-32',3,'CONTINUOUS']];
+    const pl = l => { put(0,'POLYLINE',8,'CUT',66,1,10,'0.0',20,'0.0',30,'0.0',70,1); for (const [x,y,b] of arcs(l)) put(0,'VERTEX',8,'CUT',10,f(x),20,f(y),30,'0.0',42,b.toFixed(8)); put(0,'SEQEND',8,'CUT'); }, ci = (p,d,lay='CUT') => put(0,'CIRCLE',8,lay,10,f(p[0]),20,f(p[1]),30,'0.0',40,f(d/2));
+    put(0,'SECTION',2,'HEADER',9,'$ACADVER',1,'AC1009',9,'$INSUNITS',70,4,9,'$EXTMIN',10,'0.0',20,'0.0',30,'0.0',9,'$EXTMAX',10,f(o.w),20,f(o.h),30,'0.0',0,'ENDSEC',0,'SECTION',2,'TABLES',0,'TABLE',2,'LTYPE',70,2,0,'LTYPE',2,'CONTINUOUS',70,0,3,'Solid',72,65,73,0,40,'0.0',0,'LTYPE',2,'DASHED',70,0,3,'Dashed',72,65,73,2,40,'6.0',49,'4.0',49,'-2.0',0,'ENDTAB',0,'TABLE',2,'LAYER',70,lays.length); for (const [n,c,t] of lays) put(0,'LAYER',2,n,70,0,62,c,6,t); put(0,'ENDTAB',0,'ENDSEC',0,'SECTION',2,'ENTITIES');
+    o.loops.forEach(pl); for (const h of o.holes) ci(h.p,h.d,h.kind === 'tap' ? 'TAP_6-32' : 'CUT'); for (const c of o.cells) c.pts ? pl(c.pts) : ci(c.p,c.d); for (const b of o.bends) put(0,'LINE',8,b.up ? 'BEND_UP' : 'BEND_DOWN',10,f(b.seg[0][0]),20,f(b.seg[0][1]),30,'0.0',11,f(b.seg[1][0]),21,f(b.seg[1][1]),31,'0.0'); put(0,'ENDSEC',0,'EOF'); return L0.join('\r\n')+'\r\n'; }
+  /* 孔位核对：全部从钣金数据里的孔重新量，不看设计常量。标准值抄自官方图 */
+  function verify() { const J = {}, rows = [], add = (item,want,got,tol,src) => rows.push({ item, want, got, ok:abs(got-want) <= tol+1e-6, src }), least = (item,need,got,src) => rows.push({ item, want:'≥ '+need, got, ok:got >= need-1e-6, src }), F = {}, dist = (p,a,b) => { const dx = b[0]-a[0], dy = b[1]-a[1], l = dx*dx+dy*dy, t = l ? max(0,min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/l)) : 0; return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy); };
+    const need = { pem:[4.8,'PEM CL 数据表'], so:[6,'PEM SO 数据表'], stud:[5.6,'PEM FH 数据表'] }, worst = {};
+    for (const sh of L.sheets) for (const f of sh.faces) { F[sh.id+'/'+f.label] = f; const tr = f.trim(); for (const h of f.holes) { const P = f.xyz(h.c[0],h.c[1]); (J[h.joint] ||= []).push({ P, n:f.n }); const e = min(...tr.flatMap(l => l.map((a,i) => dist(h.c,a,l[(i+1)%l.length])))); if (need[h.kind] && !(worst[h.kind]?.[0] <= e)) worst[h.kind] = [e,sh.name+' '+h.joint]; } }
+    let pairs = 0, off = 0; for (const a of Object.values(J)) for (let i=1;i<a.length;i++) { pairs++; const d = va(a[i].P,a[0].P,-1), k = vd(d,a[0].n); off = max(off,Math.hypot(...va(d,a[0].n,-k))); } add(`${pairs} 对螺丝孔的最大偏心`,0,off,.01,'两个零件的孔互相对照');
+    const at = j => J[j][0].P, [C,Fh,H,Jh] = 'CFHJ'.split('').map(c => at('主板 '+c)), M = 'Mini-ITX Addendum 2.0 图 3', A = 'microATX 1.2 图 4', box = l => { const q = l; return [0,1,2].map(i => [min(...q.map(p => p[i])),max(...q.map(p => p[i]))]); }, bf = F['tray/主板背板'], io = box(bf.loops[1].map(p => bf.xyz(p[0],p[1]))), zin = bf.O[2]+L.Ti, top = L.tray+FIX.standoff;
+    add('主板孔 C–F 横距',157.48,Fh[0]-C[0],.05,M); add('主板孔 C–F 前后错开',22.86,Fh[2]-C[2],.05,M); add('主板孔 C–H 纵距',154.94,H[2]-C[2],.05,M); add('主板孔 H–J 横距',157.48,Jh[0]-H[0],.05,M); add('主板孔 C 到背板内面',12.27,C[2]-zin,.25,A);
+    add('I/O 窗宽',158.75,io[0][1]-io[0][0],.2,A); add('I/O 窗高',44.45,io[1][1]-io[1][0],.2,A); add('I/O 窗边到孔 C',7.52,io[0][0]-C[0],.25,A); add('I/O 窗底低于主板底面',2.24,top-io[1][0],.25,A);
+    const p1 = at('电源上'), p2 = at('电源下'), I = 'Intel 336521 图 16-1', ux = L.px+FIX.psu[0]/2; add('电源上螺丝：离左边',5.5,ux-p1[0],.1,I); add('电源上螺丝：离底边',36.4,p1[1]-L.under,.1,I); add('电源下螺丝：离左边',5.5,ux-p2[0],.1,I); add('电源下螺丝：离底边',4.4,p2[1]-L.under,.1,I);
+    const G = 'PCIe CEM 3.0 图 9-8、9-9', g = [...Array(S.slots)].map((_,i) => at('挡板'+(i+1))), yc = L.slotC(0); add('挡板螺丝到挡板外表面',6.35,L.bz-g[0][2],.1,G); add('挡板螺丝偏离挡板中线',8.34,yc-g[0][1],.1,G); for (let i=1;i<g.length;i++) add(`第 ${i}、${i+1} 槽间距`,20.32,g[i][1]-g[i-1][1],.05,'PCIe CEM 3.0 图 9-13');
+    const NM = { pem:'压铆螺母', so:'压铆螺柱', stud:'压铆螺钉' }; for (const k in worst) least(`${NM[k]}中心到板边（最近的是${worst[k][1]}）`,need[k][0],worst[k][0],need[k][1]); return rows; }
+  const svgOf = o => { const pad = 26, W = o.w+2*pad, H = o.h+2*pad, X = x => (x+pad).toFixed(3), Y = y => (o.h-y+pad).toFixed(3), path = l => { const a = arcs(l); return a.map(([x,y],i) => { const q = a[(i+a.length-1)%a.length], b = q[2]; if (!i) return `M${X(x)} ${Y(y)}`; if (!b) return `L${X(x)} ${Y(y)}`; const c = Math.hypot(x-q[0],y-q[1]), r = c*(1+b*b)/(4*abs(b)); return `A${r.toFixed(3)} ${r.toFixed(3)} 0 0 ${b > 0 ? 0 : 1} ${X(x)} ${Y(y)}`; }).join('')+'Z'; };
+    return `<svg viewBox="0 0 ${W.toFixed(1)} ${H.toFixed(1)}" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#111" stroke-width=".35"><path d="${o.loops.map(path).join('')}"/><g stroke-width=".18">${o.cells.map(c => c.pts ? `<path d="${path(c.pts)}"/>` : `<circle cx="${X(c.p[0])}" cy="${Y(c.p[1])}" r="${c.d/2}"/>`).join('')}</g>${o.bends.map(b => `<path stroke="${b.up ? '#d22' : '#15c'}" stroke-dasharray="3 1.5" d="M${X(b.seg[0][0])} ${Y(b.seg[0][1])}L${X(b.seg[1][0])} ${Y(b.seg[1][1])}"/>`).join('')}${o.holes.map(h => `<circle stroke="#080" cx="${X(h.p[0])}" cy="${Y(h.p[1])}" r="${h.d/2}"/>`).join('')}<path stroke-width=".25" d="M${X(0)} ${Y(-14)}H${X(o.w)}M${X(0)} ${Y(-4)}V${Y(-17)}M${X(o.w)} ${Y(-4)}V${Y(-17)}M${X(-14)} ${Y(0)}V${Y(o.h)}M${X(-4)} ${Y(0)}H${X(-17)}M${X(-4)} ${Y(o.h)}H${X(-17)}"/></g><g font-size="4.2" font-family="sans-serif" fill="#080">${o.holes.map((h,i) => `<text x="${X(h.p[0]+h.d/2+.6)}" y="${Y(h.p[1]+.8)}">${i+1}</text>`).join('')}</g><g font-size="6" font-family="sans-serif" text-anchor="middle"><text x="${X(o.w/2)}" y="${Y(-21)}">${o.w.toFixed(2)}</text><text transform="translate(${X(-17)} ${Y(o.h/2)}) rotate(-90)">${o.h.toFixed(2)}</text></g></svg>`; };
+  async function pack() { const rows = verify(), ng = rows.filter(r => !r.ok); if (ng.length) throw Error('孔位核对没通过：'+ng.map(r => r.item).join('、')); const { zipSync, strToU8 } = await import('three/addons/libs/fflate.module.js'), flats = L.sheets.map(flatten), num = v => typeof v === 'number' ? v.toFixed(2) : v, tab = (h,b) => `<table><tr>${h.map(v => `<th>${v}</th>`).join('')}</tr>${b.map(r => `<tr>${r.map(v => `<td>${num(v)}</td>`).join('')}</tr>`).join('')}</table>`, files = {};
+    flats.forEach((o,i) => { files[`${i+1}-${o.sh.name}-${o.sh.t}mm.dxf`] = strToU8(dxf(o)); });
+    files['图纸和孔位表.html'] = strToU8(`<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>ITX 机箱钣金图</title><style>body{font:14px/1.6 sans-serif;margin:24px;color:#111}section{break-before:page}svg{width:100%;max-height:170mm}table{border-collapse:collapse;margin:10px 0}td,th{border:1px solid #999;padding:3px 8px;text-align:left}</style><h1>ITX 机箱钣金图</h1><p>外形 ${S.w} × ${S.d} × ${S.h+L.lift} mm，外圆角 R${S.rad}，单位 mm，数量各 1。</p><ul><li>材料 SPCC 冷轧钢，外壳 1.5，托板和底板 1.2。</li><li>展开图从折弯内侧看，红线朝自己折，蓝线朝反面折，全部 90°。</li><li>展开按 K = ${FIX.kf} 算。厂家的折弯扣除不同时，要按厂家的值重新展开，成型后的尺寸不变。</li><li>先压铆，后喷粉，螺纹全部遮蔽。主板背板 I/O 窗四周 2.5 mm 内两面不喷。</li><li>6-32 翻边攻牙的预冲孔由厂家定，DXF 里单独放在 TAP_6-32 层，不要直接按这个圆切。</li><li>离折弯不到 3 mm 的孔，请厂家决定折后扩孔还是开工艺槽。</li></ul><h2>孔位核对</h2>${tab(['项目','标准','模型','结果','依据'],rows.map(r => [r.item,r.want,r.got,r.ok ? '对' : '错',r.src]))}${flats.map((o,i) => `<section><h2>${i+1}. ${o.sh.name}（${o.sh.t} mm）</h2>${svgOf(o)}<h3>孔</h3><p>X、Y 从展开图左下角量。花纹孔 ${o.cells.length} 个，见图。</p>${tab(['编号','规格','直径','X','Y','所在面','接哪里'],o.holes.map((h,j) => [String(j+1),HOLE[h.kind][0],h.d,h.p[0],h.p[1],h.face,h.joint]))}${o.bends.length ? '<h3>折弯</h3>'+tab(['折出','方向','内圆角','长度','折弯扣除'],o.bends.map(b => [b.name,b.up ? '朝自己（红）' : '朝反面（蓝）',b.ri,b.len,b.BD])) : ''}</section>`).join('')}</html>`);
+    return new Blob([zipSync(files)],{ type:'application/zip' }); }
+
+  /* ---------- 上舱外壳 ---------- */
   function buildShell() {
-    const { w,h,d } = S, { T,iw,yb,yu,zf,R,Rb,wr,ys,yhi,yl,tray } = L, hood = { hood:true, up:true }, tp = part('top',[0,300,0],hood), tf = face(tp,'top',0,h,0), nx = iw-1.4, nf = -(zf-1.4), nr = d/2-T-1.6, ni = iw-11, nk = -(zf-11), ez = [-48,48];
-    net(tf,[[-nx,nf,R-2.6],[-56,nf],[-56,nk],[-40,nk],[-40,nf],[40,nf],[40,nk],[56,nk],[56,nf],[nx,nf,R-2.6],...ez.flatMap(v => [[nx,v-8],[ni,v-8],[ni,v+8],[nx,v+8]]),[nx,nr,max(Rb-2.8,1)],[-nx,nr,max(Rb-2.8,1)],...[48,-48].flatMap(v => [[-nx,v+8],[-ni,v+8],[-ni,v-8],[-nx,v-8]])],T);
-    L.open = pan(tf,w,d,T,{ pts:poly([[-w/2,-d/2,R],[w/2,-d/2,R],[w/2,d/2,Rb],[-w/2,d/2,Rb]]), field:{ w:w-21, h:d-21, kind:S.ptop, size:S.stop } })/(w*d);
-    /* 机箱窄时右后收口会碰到 I/O 窗，窗口高度那一段才切窄；够宽就是整条 */
-    const y1 = h-T, up = part('ush',[0,205,0],hood), v0 = yb-FIX.io[3]+FIX.io[1]+3;
-    wrap(up,yu,y1,{ rear:[FIX.lip,FIX.lip], notch:w/2-Rb-FIX.lip < wr+2.5 && [v0,max(1,w/2-Rb-wr-2.5)], field:S.upper ? { w:d-52, h:y1-yu-18, y:0, kind:S.pside, size:S.sside } : null, mesh:S.upper && [[-(d/2-24.6),yu+4],[d/2-24.6,yu+4],[d/2-24.6,y1-4],[-(d/2-24.6),y1-4]] });
-    /* 顶边折出的六个耳朵，螺母从下面拧 */
-    const ear = (x,z,a,b) => { box(up,M.aluIn,a,T,b,x,y1-T/2,z,.3); const n = part('nut',[0,250,0],hood), px = x+Math.sign(x)*(a < b ? -.6 : 0); cyl(n,M.steel,3.1,2.4,px,y1-T-1.2,z,'y',3.1,6); cyl(n,M.hole,1.5,.2,px,y1-T-2.45,z,'y'); };
-    for (const s of [-1,1]) { for (const z of ez) ear(s*(iw-5),z,10,14); ear(s*48,zf-5,14,10); }
-    for (const s of [-1,1]) for (const y of yhi) screwAt('back',s*ys,y,-d/2,[0,205,-70]);
-    for (const s of [-1,1]) clipAt('front',s*(w/2-21),yu+5,zf-6.2,[0,100,46]);
+    const { w,h,d } = S, { T,iw,yu,yl,zf,R,ys,yhi,ex,ez } = L, hood = { hood:true, up:true }, by = Object.fromEntries((L.sheets = sheets()).map(q => [q.id,q])), tp = part('top',[0,300,0],hood), up = part('ush',[0,205,0],hood), tf = face(tp,'top',0,h,0), y1 = h-T;
+    const nx = iw-1.4, nf = -(zf-1.4), nr = d/2-T-1.4, ni = w/2-13.5, nk = -(d/2-13.5), nq = max(R-T-1,.5);
+    net(tf,[[-nx,nf,nq],[nx,nf,nq],...ez.flatMap(v => [[nx,v-8],[ni,v-8],[ni,v+8],[nx,v+8]]),[nx,nr,nq],[-nx,nr,nq],...[...ez].reverse().flatMap(v => [[-nx,v+8],[-ni,v+8],[-ni,v-8],[-nx,v-8]])],T);
+    L.open = drawSheet(tp,by.top)/(w*d); drawSheet(up,by.ush); if (S.upper) for (const q of [-1,1]) net(face(up,q<0?'left':'right',q*w/2,(yu+y1)/2,0),[[-(d/2-24.6),4-(y1-yu)/2],[d/2-24.6,4-(y1-yu)/2],[d/2-24.6,(y1-yu)/2-4],[-(d/2-24.6),(y1-yu)/2-4]],T);
+    for (const [x,z] of [...[-1,1].flatMap(q => ez.map(z => [q*ex,z]))]) { const n = part('nut',[0,250,0],hood); cyl(n,M.steel,3.1,2.4,x,y1-T-1.2,z,'y',3.1,6); cyl(n,M.hole,1.5,.2,x,y1-T-2.45,z,'y'); }
+    for (const q of [-1,1]) { for (const y of yhi) screwAt('back',q*ys,y,-d/2,[0,205,-70],{ out:.7 }); clipAt('front',q*(w/2-21),L.tray+9,zf-6.2,[0,100,46]); }
   }
 
-  /* ---------- 骨架：底板和托板各自往上折出背板；下包围整圈套在外面 ---------- */
+  /* ---------- 骨架和下包围 ---------- */
   function buildFrame() {
-    const { w,h,d,slots } = S, { T,iw,fl,zi,zb,zt,zf,deck,tray,yl,yb,px,xt,bz,xf,slotC,yc,zs,pz,under,R,Rb,stds,bo,xw,wide,ys,yhi,ylo } = L, t3 = FIX.tray, pf = FIX.psu, ly = yl/2, X = iw-.05, Z1 = zf-.05, top = fl+deck, cz = Rb-T+2.2;
-    const k = w/180, [a1,a2,cx,jx,kx,ox] = [-54,-32,-6,13,36,53].map(v => v*k), sy = ly+1, lz = wide ? [50] : [-40,40], xe = w/2-9, sx = w/2-13, sz = d/2-17, xc = xt+80.6;
-    /* 托板用的五颗螺丝：前面两个支耳，后面两颗在卡槽背板的折边上，一颗在电源背板的折边上 */
-    const hold = [[-sx,sz],[sx,sz],[xt+17,-d/2+T+6.6],[xt+67,-d/2+T+6.6],[xw-5.3,zi+6.2]];
-
-    /* 底板：平面、电源背板、卡槽背板、立片、支耳，都是一块板折出来的 */
-    const f0 = part('floor',[0,0,0]); shade(f0,w-4,d-4,34,16,-FIX.pad+.15,.5,false,R);
-    const n0 = a1-15, n1 = kx+15, zn = zf-17.6, xk = w/2-6.4, zk = d/2-24, zq = d/2-10, ff = face(f0,'bottom',0,T,0), p0 = pz+32.8, p1 = pz+129.4, p2 = pz+142.8, xs = xf+5, rh = yc-5-T, half = 49;
-    net(ff,[[px-33,p0,2],[px+33,p0,2],[px+33,p1],[px+30.2,p1],[px+30.2,p2,2],[px-30.2,p2,2],[px-30.2,p1],[px-33,p1]],T); net(ff,[[xt+3.5,-54,2],[xs-1.6,-54,2],[xs-1.6,56,2],[xt+3.5,56,2]],T);
-    pan(ff,2*X,Z1-zi,T,{ pts:poly([[-X,bz,1],...(wide ? [[-xw,bz,1],[-xw,zi,.6],[xt-2.2,zi,.6],[xt-2.2,bz,1]] : []),[xc,bz,.6],[xc,zi,.6],[xw,zi,.6],[xw,zi+cz,1],[X,zi+cz,1],[X,zk,.6],[xk,zk,1],[xk,zq,1],[w/2-16,Z1,2],[n1,Z1,1],[n1,zn,3],[n0,zn,3],[n0,Z1,1],[-(w/2-16),Z1,2],[-xk,zq,1],[-xk,zk,1],[-X,zk,.6]]),
-      cut:[...row2(5,13,7,46,px,pz+115.8),...row2(5,13,7,46,px,pz+59.8),...row2(3,13,7,42,xt+20,27),...row2(3,13,7,42,xt+20,-27),{ w:33, h:2*half-1, r:1.5, x:xs-17, y:zs },...[-xe,xe].flatMap(x => lz.map(z => bore(x,z)))] });
-    /* 电源背板：窗口四角留耳朵给 6-32 螺丝，坐标按 Intel PSU 设计指南的 Flex ATX 图（从背面看，原点在电源左下角） */
-    const yp = (T+top-.1)/2, wp = xw-xc, xp = (xw+xc)/2, bk = face(f0,'back',xp,yp,-d/2+T), U = (a,b,r=0) => [xp-(px+pf[0]/2)+a,under-yp+b,r];
-    pan(bk,wp,top-.1-T,T,{ r:.8, cut:[{ r:.5, pts:poly([U(9.4,1.5,1),U(60.5,1.5,1),U(60.5,6.7,.6),U(64.15,6.7,.4),U(64.15,1.35,2.1),U(68.45,1.35,2.1),U(68.45,6.7,.4),U(74.95,6.7,.4),U(74.95,2.45,2.1),U(80,2.45,2.1),U(80,39,1),U(9.4,39,1),U(9.4,32.5,.6),U(1.5,32.5,1),U(1.5,8.3,1),U(9.4,8.3,.6)]) },
-      ...[[5.5,36.4],[5.5,4.4]].map(([a,b]) => ({ w:4.3, h:4.3, r:2.13, x:U(a,b)[0], y:U(a,b)[1] })),...ylo.map(v => bore(xp-ys,v-yp))] });
-    /* 左后角往上折一条，给下包围的背面螺丝用；它在挡板折耳后面，不挡插卡 */
-    if (wide) { const a = -xw, b = xt-2.2, m = (a+b)/2; pan(face(f0,'back',m,yp,-d/2+T),b-a,top-.1-T,T,{ r:.8, cut:ylo.map(v => bore(m+ys,v-yp)) }); }
-    for (const s of [-1,1]) for (const v of ylo) screwAt('back',s*ys,v,-d/2,[0,0,-84]);
-    for (const [a,b] of [[5.5,36.4],[5.5,4.4],[66.3,3.5]]) screwAt('back',px+pf[0]/2-a,under+b,-d/2+T,[0,0,-62],{ id:'bscr', out:.7 });
-    const bent = (w0,h0,d0,x,y,z) => box(f0,M.aluIn,w0,h0,d0,x,y,z,.3); bent(10.4,T,11,xw-5.2,top-T/2,zi+5.5);
-    pan(face(f0,'left',xc,yp,(zi+bz)/2-T),bz-zi,top-.1-T,T,{ r:.8, m:M.aluIn }); /* 电源背板左边往前折一片，挡住和卡槽背板之间的缝 */
-    /* 卡槽背板：比机箱背面缩进 14 mm，每槽单独一个开口，左边往后折一条边锁折耳，右边折出带窄槽的小片插舌片 */
-    const xm = (xt+xc)/2; pan(face(f0,'back',xm,yp,bz-T),xc-xt,top-.1-T,T,{ r:.8, cut:[...Array(slots)].map((_,i) => ({ w:65.7, h:14.6, r:.8, x:xm-(xt+36.35), y:slotC(i)-yp })) });
-    const zc = bz-T-6; pan(face(f0,'left',xt,yp,zc),12,top-.1-T,T,{ r:.8, m:M.aluIn, cut:[...Array(slots)].map((_,i) => ({ w:3, h:3, r:1.48, x:bz-6.35-zc, y:slotC(i)-8.34-yp })) });
-    bent(xc-xt-14,T,12.4,(xc+xt+14)/2,top-T/2,bz-T-6.1);
-    for (let i=0;i<slots;i++) { const y = slotC(i); pan(face(f0,'left',xt+71.9,y,bz+3.3),6.6,16,T,{ r:.8, m:M.aluIn, cut:[{ w:1.5, h:10.7, r:.4, x:-2.3, y:0 }] }); screwAt('left',xt-.9,y-8.34,bz-6.35,[-34,0,-50],{ id:'bscr', out:.7 }); bracket(part('brk',[0,0,-58]),y,'blank'); }
-    /* 延长线立片：从底板切开往上折，留下的方孔用来进风 */
-    pan(face(f0,'left',xs,T+rh/2,zs),2*half,rh,T,{ r:.8, m:M.aluIn, cut:[...row2(3,25,17,rh-15).map(c => ({ ...c, r:2.5 })),...[-44,44].map(x => ({ w:3.2, h:6, r:1.58, x, y:rh/2-8 }))] });
-    for (const s of [-1,1]) { bent(T,deck+T,12,s*(w/2-7),T+(deck+T)/2,sz); bent(13.4,T,12,s*(w/2-13.1),top-T/2,sz); }
+    const { w,h,d,slots } = S, { T,Ti,fl,top,zi,zb,zt,zf,tray,yl,yb,px,pz,xt,bz,xf,slotC,zs,under,R,stds,xw,ys,ylo,hold,lugX,lugZ } = L, by = Object.fromEntries(L.sheets.map(q => [q.id,q])), kk = w/180, [a1,a2,cx,jx,kx,ox] = [-54,-32,-6,13,36,53].map(v => v*kk), sy = yl/2+1;
+    const f0 = part('floor',[0,0,0]), ff = face(f0,'bottom',0,T,0), p0 = pz+32.8, p1 = pz+129.4, p2 = pz+142.8, xs = xf+5; shade(f0,w-4,d-4,34,16,-FIX.pad+.15,.5,false,R); drawSheet(f0,by.floor);
+    net(ff,[[px-33,p0,2],[px+33,p0,2],[px+33,p1],[px+30.2,p1],[px+30.2,p2,2],[px-30.2,p2,2],[px-30.2,p1],[px-33,p1]],Ti); net(ff,[[xt+.5,zs-62,2],[xs-1.6,zs-62,2],[xs-1.6,zs+62,2],[xt+.5,zs+62,2]],Ti);
+    for (const [a,b] of [[5.5,36.4],[5.5,4.4],[66.3,3.5]]) screwAt('back',px+FIX.psu[0]/2-a,under+b,-d/2+T,[0,0,-62],{ id:'bscr', out:.7 });
+    for (let i=0;i<slots;i++) { const y = slotC(i); screwAt('left',xt-.9,y-8.34,bz-6.35,[-34,0,-50],{ id:'bscr', out:.7 }); bracket(part('brk',[0,0,-58]),y,'blank'); }
     for (const x of [-1,1]) for (const z of [-1,1]) cyl(part('foot',[0,-46,0]),M.rubber,8,FIX.pad+T,x*(w/2-24),(T-FIX.pad)/2,z*(d/2-35));
-
-    /* 下包围：底边四个耳朵垫在底板下面，螺丝从底下往上拧 */
-    const ls = part('lsh',[0,-34,235]), at = (x,ww,hh,r) => ({ w:ww, h:hh, r, x, y:sy-ly });
-    wrap(ls,0,yl,{ rear:[min(9,w/2-Rb+xt-1),9], cut:[at(a1,14.4,6.8,.9),at(a2,14.4,6.8,.9),at(cx,9.8,4,1.98),at(jx,7,7,3.48),at(kx,14.6,14.6,1.8),at(ox,2.8,2.8,1.38)], field:{ w:d-52, h:yl-15, kind:S.pside, size:S.sside }, mesh:[[-(d/2-24.6),4],[d/2-24.6,4],[d/2-24.6,yl-4],[-(d/2-24.6),yl-4]] });
-    for (const s of [-1,1]) for (const z of lz) { box(ls,M.aluIn,13,T-.04,14,s*(iw-6.5),T/2-.02,z,.3); screwAt('bottom',s*xe,0,z,[0,-70,235]); }
-
-    /* 托板：前面和两侧的缺口走线，后边往上折成主板背板 */
-    const tr = part('tray',[0,96,0]), vf = -Z1, vt = -(zt+2.1), vb = -zi, xi = 78+bo, xj = 78-bo, xq = 85.5-bo, s0 = -(zb+20), s1 = -(zb+41), s2 = -(zb+156.5), mid = -(zb+94.5); shade(tr,w-8,d-8,3.8,4,tray+.12,.9,true,R-4);
-    pan(face(tr,'top',0,tray,0),2*X,Z1-zi,t3,{ m:M.aluIn, pts:poly([[-X,vf,R-T],[bo-74,vf,1],[bo-74,vt,3],[bo-8,vt,3],[bo-8,vf,1],[bo+8,vf,1],[bo+8,vt,3],[bo+74,vt,3],[bo+74,vf,1],[X,vf,R-T],
-      [X,s2,1],[xi,s2,3],[xi+6,s1,3],[X,s1,1],[X,vb-cz,1],[xw,vb-cz,1],[xw,vb,.6],[-xw,vb,.6],[-xw,vb-cz,1],[-X,vb-cz,1],[-X,s0,1],[-xq,s0,3],[-xq,s1,2],[-xj,s1,3],[-xj,s2,3],[-X,s2,1]]),
-      cut:[{ w:90, h:114, r:5, x:bo, y:mid },...[-1,1].flatMap(v => row2(2,14,8,100,v*62+bo,mid)),...[...hold,...stds].map(([x,z]) => bore(x,-z))] });
-    const y0 = tray-t3, y1 = h-T-.3, y = (y0+y1)/2, [iow,ioh,iox,iod] = FIX.io, v0 = yb-iod, v1 = v0+ioh+4, v2 = y1-6, hw = xw-11.5, bf = face(tr,'back',0,y,-d/2+T); net(bf,[[-hw-2,v1-2-y],[hw+2,v1-2-y],[hw+2,y1-3-y],[-hw-2,y1-3-y]],T);
-    pan(bf,2*xw,y1-y0,T,{ r:.8, cut:[{ w:iow, h:ioh, r:.8, x:-(iox+bo), y:v0+ioh/2-y },...[-1,1].flatMap(s => yhi.map(v => bore(s*ys,v-y)))], field:{ w:2*hw, h:v2-v1, y:(v1+v2)/2-y, kind:S.ptop, size:S.stop } });
-    for (const s of [-1,1]) box(tr,M.aluIn,10,15,T,s*(w/2-21),tray+7.5,zf-6.2-T/2,.3);
-    for (const [x,z] of hold) screwAt('top',x,tray,z,[0,118,0]);
+    for (const q of [-1,1]) { for (const v of ylo) screwAt('back',q*ys,v,-d/2,[0,0,-84],{ out:.7 }); screwAt('bottom',q*lugX,0,lugZ,[0,-70,235]); }
+    const ls = part('lsh',[0,-34,235]); drawSheet(ls,by.lsh); for (const q of [-1,1]) net(face(ls,q<0?'left':'right',q*w/2,yl/2,0),[[-(d/2-24.6),4-yl/2],[d/2-24.6,4-yl/2],[d/2-24.6,yl/2-4],[-(d/2-24.6),yl/2-4]],T);
+    const tr = part('tray',[0,96,0]); shade(tr,w-8,d-8,3.8,4,tray+.12,.9,true,R); drawSheet(tr,by.tray);
+    const y1 = h-T-.3, v1 = yb-FIX.io[3]+FIX.io[1]+3, hw = xw-9.5; net(face(tr,'back',0,0,-d/2+T),[[-hw,v1],[hw,v1],[hw,y1-3],[-hw,y1-3]],Ti);
+    for (const [x,z] of hold) screwAt('top',x,tray,z,[0,118,0],{ out:.7 });
     for (const [x,z] of stds) post('std',x,tray,tray+FIX.standoff,z,[0,130,0]);
 
     /* 前置接口板和开关：装在下包围前面的背后 */
@@ -422,7 +504,7 @@ async function start(saved) {
 
   /* 半高挡板，按 PCIe CEM 图纸：79.2 × 18.42 mm，舌片宽 10.2；折耳往后伸 11.84，螺丝缺口偏在元件那一侧 */
   function bracket(p,y,kind) {
-    const { xt,bz } = L, m = M.steel, f = face(p,'back',xt,y,bz), s = new T3.Shape(v2([[.9,-9.21],[.9,9.21],[-68.6,9.21],[-71.46,5.1],[-79.2,5.1],[-79.2,-5.1],[-71.46,-5.1],[-68.6,-9.21]]));
+    const { xt,bz } = L, m = M.steel, f = face(p,'back',xt,y,bz), s = new T3.Shape(v2([[.9,-9.21],[.9,9.21],[-67.35,9.21],[-71.46,5.1],[-79.2,5.1],[-79.2,-5.1],[-71.46,-5.1],[-67.35,-9.21]]));
     if (kind === 'card') for (const x of [-25,-44]) s.holes.push(rect(16.4,13.6,x,0,.6)); else for (let i=0;i<9;i++) s.holes.push(rect(3,12,-14-i*6,0,1.4));
     mesh(BGU.toCreasedNormals(new T3.ExtrudeGeometry(s,{ depth:.9, bevelEnabled:false, curveSegments:8 }).translate(0,0,-.9),.4),m,f);
     const c = -.43, e = new T3.Shape(poly([[-5.92,-12.79,1],[c-2.21,-12.79],[c-2.21,-6.13,2.2],[c+2.21,-6.13,2.2],[c+2.21,-12.79],[5.92,-12.79,1],[5.92,5.8,1],[-5.92,5.8,1]]));
@@ -527,7 +609,7 @@ async function start(saved) {
   /* ---------- 组装、镜头 ---------- */
   const keepGeo = { has:g => g === SCREW || g === CLIP || Object.values(FAN).includes(g) || [...cells.values()].includes(g) };
   function build() {
-    root.traverse(o => { if (o.geometry && !keepGeo.has(o.geometry)) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); }); root.clear(); if (cells.size > 60) { cells.forEach(g => g.dispose()); cells.clear(); } parts = []; rotors = []; cables = null; holes = 0; soft.forEach(m => { m.material.map.dispose(); m.material.dispose(); }); soft = []; nets = []; const low = 116+(S.slots-2)*21, short = S.h < low; if (short) { S.h = low; sync(); } L = layout(); 
+    root.traverse(o => { if (o.geometry && !keepGeo.has(o.geometry)) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); }); root.clear(); if (cells.size > 60) { cells.forEach(g => g.dispose()); cells.clear(); } parts = []; rotors = []; cables = null; holes = 0; soft.forEach(m => { m.material.map.dispose(); m.material.dispose(); }); soft = []; nets = []; const low = 118+(S.slots-2)*21, short = S.h < low; if (short) { S.h = low; sync(); } L = layout(); 
     buildShell(); buildFrame(); buildBoard(); buildCooler(); buildLower(); buildSlots(); hot = parts.filter(p => !p.userData.id); buildWires(); paint(); pose(); drawDims(); listParts();
     const { w,d } = S, h = S.h+L.lift, lim = floor(L.room+.01); $('facts').innerHTML = `<span>宽 <b>${w}</b> × 深 <b>${d}</b> × 高 <b>${h}</b> mm</span><span>体积 <b>${(w*h*d/1e6).toFixed(1)}</b> L</span><span>下块 <b>${L.yl}</b> mm，上块 <b>${round((S.h-L.yu)*10)/10}</b> mm</span><span>散热器限高 <b>${lim}</b> mm</span><span>半高卡槽 <b>${S.slots}</b> 个，卡长 <b>${min(168,L.card)}</b> mm 内</span>`;
     $('slotnote').textContent = S.slots === 2 ? '两槽占 40.6 mm，正好和 Flex 电源的 40.5 mm 一样高。' : '三槽占 61 mm，比电源高出 20 mm，下块和整机都跟着高 20 mm。';
@@ -639,14 +721,14 @@ async function start(saved) {
   const model = async () => { const { GLTFExporter } = await import('three/addons/exporters/GLTFExporter.js'), g = new Group(), c = root.clone(true), inst = []; g.name = 'itx-case';
     c.traverse(o => { if (o.isInstancedMesh) inst.push(o); if (o.name === 'soft') o.visible = false; }); for (const o of inst) { const src = BGU.mergeVertices(o.geometry.clone().deleteAttribute('uv')), q = new T3.Matrix4(), all = []; for (let i=0;i<o.count;i++) { o.getMatrixAt(i,q); all.push(src.clone().applyMatrix4(q)); } const m = new T3.Mesh(BGU.mergeGeometries(all),o.material); m.position.copy(o.position); m.quaternion.copy(o.quaternion); m.visible = o.visible; o.parent.add(m); o.removeFromParent(); }
     c.position.set(0,root.position.y/10,0); c.scale.setScalar(.001); g.add(c); g.updateMatrixWorld(true); return new Blob([await new GLTFExporter().parseAsync(g,{ binary:true, onlyVisible:true })],{ type:'model/gltf-binary' }); };
-  const offer = save => { for (const [id,name,make] of [['png','ITX机箱.png',shot],['glb','ITX机箱.glb',model]]) { $(id).hidden = false; $(id).onclick = async () => { say('正在生成…'); try { await save(name,await make()); say(`${name} 已生成。`); } catch { say('没有保存成功，可能是取消了。'); } }; } };
+  const offer = save => { for (const [id,name,make] of [['png','ITX机箱.png',shot],['glb','ITX机箱.glb',model],['dxf','ITX机箱-钣金图.zip',pack]]) { $(id).hidden = false; $(id).onclick = async () => { say('正在生成…'); try { await save(name,await make()); say(`${name} 已生成。`); } catch (e) { say(/孔位/.test(e?.message) ? e.message : '没有保存成功，可能是取消了。'); } }; } };
   if (window.claude?.use) claude.use('downloads').then(d => { if (d) offer(async (name,data) => { if (name.endsWith('.glb')) { const { zipSync } = await import('three/addons/libs/fflate.module.js'); data = new Blob([zipSync({ [name]:new Uint8Array(await data.arrayBuffer()) })]); name = name.replace('.glb','-GLB.zip'); } await d.save({ filename:name, data }); }); }).catch(() => {});
   else offer((name,b) => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href),5000); });
 
   build(); const ro = new ResizeObserver(size); ro.observe($('stage')); size(); look('iso',true);
   matchMedia('(prefers-color-scheme:dark)').addEventListener('change',() => { need = true; }); const mo = new MutationObserver(() => { need = true; }); mo.observe(document.documentElement,{ attributes:true, attributeFilter:['data-theme'] });
   gl.setAnimationLoop(loop);
-  window.itx = { get state() { return S; }, get parts() { return parts; }, get solo() { return solo; }, set, look, go, single, ease, T3, model, build, root, cam, orbit, info:gl.info, get L() { return L; }, get holes() { return holes; }, draw:() => { need = true; } };
+  window.itx = { get state() { return S; }, get parts() { return parts; }, get solo() { return solo; }, set, look, go, single, ease, T3, model, build, root, cam, orbit, info:gl.info, get L() { return L; }, get holes() { return holes; }, flatten, dxf, verify, pack, draw:() => { need = true; } };
 }
 window.claude?.hot?.snapshot?.(() => S);
 if (window.claude?.hot?.ready) claude.hot.ready(start); else start(window.claude?.hot?.data);
