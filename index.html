@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ITX 工作站机箱</title>
-<meta name="claude:search" content="一台 ITX 小机箱的 3D 模型，机身分上下两块，中间一圈凹缝：下块放 Flex 电源和半高 PCI-E 卡槽，上块放主板和散热器。全部用钣金：包围绕一整圈，四角都是圆弧，背板从底板和托板折出来。旁边放一罐标准 330 毫升可乐比大小。显卡槽用延长线转到下面。带标注的爆炸图，只拆机箱自己的零件，可以逐个查看名称、尺寸和数量。孔洞花纹、卡槽数、尺寸和颜色都能改。黑色机身，浅灰背景，右侧是参数面板。">
+<meta name="claude:search" content="一台 ITX 小机箱的 3D 模型，机身分上下两块，中间一圈凹缝：下块放 Flex 电源和半高 PCI-E 卡槽，上块放主板和散热器。全部用钣金：包围绕一整圈，四角是 R3 小圆角，背板从底板和托板折出来。旁边放一罐标准 330 毫升可乐比大小。显卡槽用延长线转到下面。带标注的爆炸图，只拆机箱自己的零件，可以逐个查看名称、尺寸和数量。孔洞花纹、卡槽数、尺寸和颜色都能改。黑色机身，浅灰背景，右侧是参数面板。">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&display=swap">
 <style>
 :root{color-scheme:light dark;--panel:light-dark(#fff,#1a1918);--ink:light-dark(#181614,#f3efeb);--soft:light-dark(#66605a,#b1aaa3);--line:light-dark(#e2deda,#38342f);--fill:light-dark(#f2f0ed,#282522);--acc:#b8602c;--stage:light-dark(#d9d7d3,#8f8b86);--on:#181614}
@@ -102,8 +102,8 @@ input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;bac
 
 <script type="module">
 /* ---------- 参数：想改默认值、范围，改这里（单位 mm） ---------- */
-const DEF = { v:7, w:216, h:140, d:202, gap:4, rad:16, slots:2, fit:'card', can:true, ptop:'round', stop:4.5, pside:'slot', sside:4, web:1.8, upper:false, slide:0, explode:0, guts:false, parts:true, wires:true, dims:false, spin:!matchMedia('(prefers-reduced-motion:reduce)').matches, turn:false, shell:'#26272a', fan:'#2a2b2e', bg:'desk' };
-const ROWS = { slide:['上盖提起',0,100,1,'%'], explode:['爆炸程度',0,100,1,'%'], stop:['顶面孔',2.5,9,.5,'mm'], sside:['侧面孔',2.5,9,.5,'mm'], web:['孔间筋宽',1,4,.2,'mm'], w:['宽',200,230,1,'mm'], h:['高',112,195,1,'mm'], d:['深',195,250,1,'mm'], gap:['中间凹缝',2,5,.5,'mm'], rad:['圆角',4,16,1,'mm'] };
+const DEF = { v:8, w:216, h:140, d:202, gap:4, rad:3, slots:2, fit:'card', can:true, ptop:'round', stop:4.5, pside:'slot', sside:4, web:1.8, upper:false, slide:0, explode:0, guts:false, parts:true, wires:true, dims:false, spin:!matchMedia('(prefers-reduced-motion:reduce)').matches, turn:false, shell:'#26272a', fan:'#2a2b2e', bg:'desk' };
+const ROWS = { slide:['上盖提起',0,100,1,'%'], explode:['爆炸程度',0,100,1,'%'], stop:['顶面孔',2.5,9,.5,'mm'], sside:['侧面孔',2.5,9,.5,'mm'], web:['孔间筋宽',1,4,.2,'mm'], w:['宽',200,230,1,'mm'], h:['高',112,195,1,'mm'], d:['深',195,250,1,'mm'], gap:['中间凹缝',2,5,.5,'mm'], rad:['圆角',3,16,1,'mm'] };
 /* 花纹：名字和按钮上的小图。要加新花纹，这里加一项，再到 tiles() 里写排法 */
 const PAT = {
   grid:['方格',[0,1,2,3].flatMap(i => [0,1,2].map(j => `<rect x="${2+i*9.5}" y="${1.5+j*9}" width="7" height="7" rx="1.2"/>`)).join('')],
@@ -144,7 +144,7 @@ const BOM = {
   bscr:['连接件','6-32 螺丝','PC 标准件','电源三颗，从背面拧；挡板每槽一颗，脱下下包围后从左侧拧','6-32'],
 };
 
-const $ = i => document.getElementById(i), KEY = 'itx-case-v7';
+const $ = i => document.getElementById(i), KEY = 'itx-case-v8';
 let S = { ...DEF }, undo = [], last = '';
 
 /* ---------- 面板 ---------- */
@@ -177,12 +177,12 @@ function sync() {
 const say = t => { $('note').textContent = t; };
 function keep() { const j = JSON.stringify(S); if (j !== last) { if (last) undo.push(last); if (undo.length > 80) undo.shift(); last = j; } try { localStorage.setItem(KEY,j); } catch {} $('undo').disabled = !undo.length; }
 const clean = o => { const b = { ...DEF }; if (o?.v === 3) o = Object.fromEntries(['ptop','stop','pside','sside','web','upper','shell','fan','bg','gap'].map(k => [k,o[k]])); /* 旧版只留花纹和颜色 */
-  else if ([4,5,6].includes(o?.v)) { const p4 = o.v === 4; o = { ...o, v:7 }; delete o.w; if (p4) delete o.ptop; } /* v6 起改成钣金，v7 起加宽 */
+  else if ([4,5,6,7].includes(o?.v)) { const q = o.v; o = { ...o, v:8 }; delete o.rad; if (q < 7) delete o.w; if (q === 4) delete o.ptop; } /* v6 起改成钣金，v7 起加宽，v8 起圆角 R3 */
   else if (o?.v !== DEF.v) return b; for (const k in b) if (typeof o?.[k] === typeof b[k]) b[k] = o[k]; for (const k of ['ptop','pside']) if (!PAT[b[k]]) b[k] = DEF[k]; if (![2,3].includes(b.slots)) b.slots = 2; if (!['card','ssd','blank'].includes(b.fit)) b.fit = 'card'; for (const k of ['shell','fan']) if (!/^#[0-9a-f]{6}$/i.test(b[k])) b[k] = DEF[k]; return b; };
 
 /* ---------- 3D ---------- */
 async function start(saved) {
-  try { S = clean(saved || JSON.parse(localStorage.getItem(KEY) || localStorage.getItem('itx-case-v6') || localStorage.getItem('itx-case-v5') || localStorage.getItem('itx-case-v4') || localStorage.getItem('itx-case-v3'))); } catch { S = { ...DEF }; }
+  try { S = clean(saved || JSON.parse(localStorage.getItem(KEY) || localStorage.getItem('itx-case-v7') || localStorage.getItem('itx-case-v6') || localStorage.getItem('itx-case-v5') || localStorage.getItem('itx-case-v4') || localStorage.getItem('itx-case-v3'))); } catch { S = { ...DEF }; }
   sync(); last = JSON.stringify(S);
   let T3, OrbitControls, RoomEnvironment, RoundedBoxGeometry, BGU, n = 0;
   const get = u => import(u).then(m => { $('wait').textContent = `正在载入 3D 引擎… ${++n}/5`; return m; });
