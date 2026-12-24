@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ITX 工作站机箱</title>
+<meta name="claude:search" content="一台 ITX 小机箱的 3D 模型，全部用平的铝板和铜柱拼装，没有折弯。各面是内外两层错开的球形孔，类似 Mac Pro 的孔洞，下面垫一块和机身一样大的实心底座。可以提起外罩、看爆炸图、改尺寸、孔径、底座缝隙和颜色。银色机身，浅灰背景，右侧是参数面板。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--panel:light-dark(#fff,#1a1918);--ink:light-dark(#181614,#f3efeb);--soft:light-dark(#66605a,#b1aaa3);--line:light-dark(#e2deda,#38342f);--fill:light-dark(#f2f0ed,#282522);--acc:#b8602c;--stage:light-dark(#d9d7d3,#8f8b86);--on:#181614}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+[data-bg=red]{--stage:light-dark(#c83a22,#8f2a18);--on:#fff}
+[data-bg=teal]{--stage:light-dark(#2f7d86,#1f5f67);--on:#fff}
+[data-bg=white]{--stage:light-dark(#fff,#e9e7e4);--on:#181614}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--panel);color:var(--ink);font:500 16px/1.5 Barlow,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;overflow:hidden}
+main{height:100%;display:grid;grid-template-columns:minmax(0,1fr) 340px}
+#stage{position:relative;overflow:hidden;background:var(--stage);color:var(--on)}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+header{position:absolute;z-index:2;inset:0 0 auto;padding:22px 24px;pointer-events:none}
+h1{margin:0;font-size:clamp(24px,3.2vw,38px);line-height:1.05;font-weight:700}
+#facts{margin:10px 0 0;display:flex;flex-wrap:wrap;gap:2px 20px;font-size:15px;font-variant-numeric:tabular-nums}
+#facts b{font-weight:700}
+#wait{position:absolute;inset:50% 24px auto;text-align:center;z-index:1}
+#tags span{position:absolute;left:0;top:0;z-index:1;padding:2px 8px;border-radius:4px;background:var(--on);color:var(--stage);font-size:14px;font-weight:700;white-space:nowrap;pointer-events:none;font-variant-numeric:tabular-nums}
+#views{position:absolute;z-index:2;left:16px;right:16px;bottom:16px;display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+#views button{border:0;background:color-mix(in srgb,var(--on) 13%,transparent);color:var(--on)}
+#views button:hover{background:color-mix(in srgb,var(--on) 24%,transparent)}
+form{overflow-y:auto;overscroll-behavior:contain;padding:18px 20px 28px;display:flex;flex-direction:column;gap:20px}
+fieldset{border:0;margin:0;padding:0}
+legend{padding:0;margin-bottom:6px;font-size:18px;font-weight:700}
+button{font:inherit;font-weight:600;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button:hover{background:var(--fill)}button:disabled{opacity:.4;cursor:default}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:4px 0}
+.seg button{padding:0 6px;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.sw input[type=radio]{position:absolute;opacity:0;width:1px;height:1px}
+label:has(:focus-visible),button:focus-visible,input:focus-visible{outline:3px solid #e59a6b;outline-offset:2px}
+.row{display:grid;grid-template-columns:76px minmax(0,1fr) 62px 26px;align-items:center;gap:8px;min-height:44px}
+.row>label{font-size:15px}.row i{font-style:normal;font-size:13px;color:var(--soft)}
+.row input[type=number]{width:100%;height:36px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);font:600 16px Barlow,sans-serif;text-align:right;padding:0 6px;-moz-appearance:textfield;font-variant-numeric:tabular-nums}
+.row input::-webkit-inner-spin-button{display:none}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;margin:0;background:none;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--acc) var(--v,50%),var(--line) 0)}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--acc) var(--v,50%),var(--line) 0)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-8px;border-radius:50%;background:var(--ink);border:3px solid var(--panel);box-shadow:0 0 0 1px var(--ink)}
+input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;background:var(--ink);border:3px solid var(--panel);box-shadow:0 0 0 1px var(--ink)}
+.sw{display:flex;flex-wrap:wrap;align-items:center;gap:4px;min-height:44px}
+.sw>span{width:76px;font-size:15px}
+.sw label{width:36px;height:44px;display:grid;place-items:center;border-radius:8px;cursor:pointer}
+.sw label::before{content:"";width:28px;height:28px;border-radius:50%;background:var(--c);border:1px solid color-mix(in srgb,var(--ink) 30%,transparent)}
+.sw label:has(:checked)::before{box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--ink)}
+.ticks{display:grid;grid-template-columns:1fr 1fr}
+.tick{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px;cursor:pointer}
+.tick input{width:20px;height:20px;accent-color:var(--acc);margin:0}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#note{margin:0;font-size:14px;color:var(--soft);min-height:21px}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr) 296px}form{padding-inline:14px}.row{grid-template-columns:66px minmax(0,1fr) 54px 22px;gap:6px}.sw>span{width:66px}}
+@media(max-width:640px){main{grid-template-columns:minmax(0,1fr);grid-template-rows:50% minmax(0,1fr)}header{padding:14px 16px}#facts{font-size:14px;margin-top:6px;gap:0 14px}#views{bottom:8px;gap:4px}#views button{padding:0 10px;font-size:14px}form{padding:14px 16px 28px}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+</head>
+<body>
+<main>
+<section id="stage" aria-label="机箱 3D 视图">
+  <header><h1>ITX 工作站机箱</h1><p id="facts"></p></header>
+  <p id="wait" role="status">正在载入 3D 引擎…</p>
+  <canvas id="gl"></canvas>
+  <div id="tags" aria-hidden="true"></div>
+  <div id="views"></div>
+</section>
+<form id="form" autocomplete="off"></form>
+</main>
+
+<script type="module">
+/* ---------- 参数：想改默认值、范围，改这里（单位 mm） ---------- */
+const DEF = { v:2, w:184, h:143, d:204, hole:8, gap:6, base:5, slide:0, explode:0, parts:true, wires:true, dims:false, spin:!matchMedia('(prefers-reduced-motion:reduce)').matches, turn:false, shell:'#bec0c4', fan:'#2a2b2e', bg:'desk' };
+const ROWS = { slide:['外罩提起',0,100,1,'%'], explode:['爆炸程度',0,100,1,'%'], w:['宽',184,220,1,'mm'], h:['机身高',122,175,1,'mm'], d:['深',200,250,1,'mm'], hole:['孔径',6,10,.5,'mm'], gap:['底座缝隙',3,14,.5,'mm'], base:['底座板厚',3,8,.5,'mm'] };
+const FIX = {
+  pad:1, deck:46, tray:3, lift:4,            /* 脚垫厚、下层净高、主板托板厚、电源离底板 */
+  board:170, standoff:6.5, pcb:1.6, cpu:7.5, /* ITX 主板、铜柱、PCB 厚、CPU 顶面高 */
+  psu:[81.5,40.5,150], ssd:[69.85,7,100],    /* Flex 电源、2.5 寸 SSD：宽 高 深 */
+  cooler:67, air:3, strip:27,                /* 散热器高、散热器上方留空、正面接口条高 */
+  pitch:1.125, thick:.52,                    /* 孔距 = 孔径×1.125，板厚 = 孔径×0.52 */
+};
+const VIEWS = { iso:[.66,.36,1.05,'斜视'], front:[0,.12,1,'正面'], back:[.0,.1,-1,'背面'], rear:[.85,.62,-1,'后斜'], side:[1,.1,.001,'电源侧'], top:[0,1,.001,'俯视'] };
+const TICKS = { parts:'显示配件', wires:'显示走线', dims:'尺寸标注', spin:'风扇转动', turn:'自动旋转' };
+
+const $ = i => document.getElementById(i), KEY = 'itx-case-v2';
+let S = { ...DEF }, undo = [], last = '';
+
+/* ---------- 面板 ---------- */
+const row = k => { const [n,a,b,s,u] = ROWS[k]; return `<div class="row"><label for="${k}" id="${k}-l">${n}</label><input type="range" id="${k}" min="${a}" max="${b}" step="${s}"><input type="number" id="${k}-n" min="${a}" max="${b}" step="${s}" aria-labelledby="${k}-l"><i>${u}</i></div>`; };
+const sw = (k,n,o) => `<div class="sw" role="radiogroup" aria-label="${n}"><span>${n}</span>${o.map(([v,c,t]) => `<label style="--c:${c}" title="${t}"><input type="radio" name="${k}" value="${v}" aria-label="${t}"></label>`).join('')}</div>`;
+const block = (n,...h) => `<fieldset><legend>${n}</legend>${h.join('')}</fieldset>`;
+$('form').innerHTML =
+  block('外罩', `<div class="seg">${[[0,'盖上'],[50,'提起一半'],[100,'取下']].map(([v,n]) => `<button type="button" data-slide="${v}">${n}</button>`).join('')}</div>`, row('slide'), row('explode'), `<div class="ticks">${Object.entries(TICKS).map(([k,n]) => `<label class="tick"><input type="checkbox" id="${k}">${n}</label>`).join('')}</div>`) +
+  block('尺寸', ...['w','h','d','hole','gap','base'].map(row)) +
+  block('外观',
+    sw('shell','铝板',[['#bec0c4','#bec0c4','银色'],['#55575b','#55575b','深空灰'],['#1d1e20','#1d1e20','黑色'],['#c2ab8e','#c2ab8e','香槟色']]),
+    sw('fan','风扇',[['#d9622b','#d9622b','橙'],['#2a2b2e','#2a2b2e','黑'],['#e6e4df','#e6e4df','白'],['#8a6a4c','#8a6a4c','棕']]),
+    sw('bg','背景',[['desk','#d9d7d3','浅灰'],['white','#fff','白'],['red','#c83a22','朱红'],['teal','#2f7d86','青']])) +
+  `<div class="acts"><button type="button" id="undo">撤销</button><button type="button" id="reset">恢复默认</button><button type="button" id="copy">复制参数</button><button type="button" id="png" hidden>保存图片</button><button type="button" id="glb" hidden style="grid-column:1/-1">导出 GLB 模型</button></div><p id="note" role="status"></p>`;
+$('views').innerHTML = Object.entries(VIEWS).map(([k,v]) => `<button type="button" data-v="${k}">${v[3]}</button>`).join('');
+
+function sync() {
+  for (const k in ROWS) { const [,a,b] = ROWS[k], e = $(k), n = $(k+'-n'); S[k] = Math.min(b,Math.max(a,+S[k]||0)); e.value = S[k]; if (document.activeElement !== n) n.value = S[k]; e.style.setProperty('--v',(S[k]-a)/(b-a)*100+'%'); }
+  for (const k of ['shell','fan','bg']) for (const e of document.getElementsByName(k)) e.checked = e.value === S[k];
+  for (const k in TICKS) $(k).checked = S[k];
+  document.querySelectorAll('[data-slide]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.slide === S.slide));
+  $('undo').disabled = !undo.length; $('stage').dataset.bg = S.bg;
+}
+const say = t => { $('note').textContent = t; };
+function keep() { const j = JSON.stringify(S); if (j !== last) { if (last) undo.push(last); if (undo.length > 80) undo.shift(); last = j; } try { localStorage.setItem(KEY,j); } catch {} $('undo').disabled = !undo.length; }
+const clean = o => { const b = { ...DEF }; if (o?.v !== DEF.v) return b; for (const k in b) if (typeof o?.[k] === typeof b[k]) b[k] = o[k]; for (const k of ['shell','fan']) if (!/^#[0-9a-f]{6}$/i.test(b[k])) b[k] = DEF[k]; return b; };
+
+/* ---------- 3D ---------- */
+async function start(saved) {
+  try { S = clean(saved || JSON.parse(localStorage.getItem(KEY))); } catch { S = { ...DEF }; }
+  sync(); last = JSON.stringify(S);
+  let T3, OrbitControls, RoomEnvironment, RoundedBoxGeometry, BGU, n = 0;
+  const get = u => import(u).then(m => { $('wait').textContent = `正在载入 3D 引擎… ${++n}/5`; return m; });
+  try { [T3,{ OrbitControls },{ RoomEnvironment },{ RoundedBoxGeometry },BGU] = await Promise.all([get('three'),get('three/addons/controls/OrbitControls.js'),get('three/addons/environments/RoomEnvironment.js'),get('three/addons/geometries/RoundedBoxGeometry.js'),get('three/addons/utils/BufferGeometryUtils.js')]); }
+  catch { $('wait').textContent = '3D 引擎没有载入成功，请检查网络后刷新页面。'; return; }
+  let gl;
+  try { gl = new T3.WebGLRenderer({ canvas:$('gl'), antialias:true, alpha:true }); }
+  catch { $('wait').textContent = '这个浏览器没有开启 WebGL，无法显示 3D 模型。'; return; }
+  $('wait').remove();
+
+  const { PI, min, max, round, floor, ceil, sqrt, abs, sin, cos } = Math, Group = T3.Group, V = (...a) => new T3.Vector3(...a);
+  gl.toneMapping = T3.ACESFilmicToneMapping; gl.toneMappingExposure = 1;
+  gl.shadowMap.enabled = true; gl.shadowMap.type = T3.PCFSoftShadowMap; gl.shadowMap.autoUpdate = false;
+  const scene = new T3.Scene(), cam = new T3.PerspectiveCamera(26,1,.2,300), orbit = new OrbitControls(cam,gl.domElement);
+  orbit.enableDamping = true; orbit.dampingFactor = .09; orbit.maxPolarAngle = PI*.53; orbit.autoRotateSpeed = 1.1; orbit.minDistance = 1;
+  scene.environment = new T3.PMREMGenerator(gl).fromScene(new RoomEnvironment(),.03).texture; scene.environmentIntensity = .8;
+  const sun = new T3.DirectionalLight('#fff',2.5); sun.castShadow = true; sun.shadow.mapSize.set(4096,4096); sun.shadow.normalBias = .008; sun.shadow.bias = -.0003; sun.shadow.radius = 4;
+  const rim = new T3.DirectionalLight('#fff',1.5); rim.castShadow = true; rim.shadow.mapSize.set(2048,2048); rim.shadow.normalBias = .008; rim.shadow.bias = -.0004; scene.add(sun,sun.target,rim,rim.target);
+  const ground = new T3.Mesh(new T3.PlaneGeometry(300,300),new T3.ShadowMaterial({ opacity:.13 })); ground.rotation.x = -PI/2; ground.receiveShadow = true; scene.add(ground);
+  const root = new Group(); root.scale.setScalar(.01); scene.add(root);
+  const dims = new Group(); dims.scale.setScalar(.01); scene.add(dims);
+
+  const std = (color,metalness,roughness,o) => new T3.MeshStandardMaterial({ color, metalness, roughness, ...o });
+  const M = {
+    alu:std('#bec0c4',.86,.4), aluIn:std('#bec0c4',.86,.45), cell:std('#bec0c4',.86,.4,{ vertexColors:true }), cellIn:std('#bec0c4',.86,.45,{ vertexColors:true }), sink:std('#c9cbce',.8,.35), steelIn:std('#a7aaae',.85,.36), brass:std('#cda349',.95,.32), steel:std('#a7aaae',.85,.36), zinc:std('#8b8e93',.7,.45), io:std('#cfd1d3',.75,.34),
+    pcb:std('#1a1d21',.25,.55), black:std('#0f1012',.2,.55), dark:std('#2b2d31',.35,.5), hole:std('#050506',0,.9), fin:std('#c98a5e',.95,.3), pipe:std('#c67a4a',.95,.24),
+    silver:std('#d6d8da',.8,.3), gold:std('#cda349',.95,.32), blue:std('#2a62c9',.1,.5), red:std('#a8342c',.1,.5), green:std('#5fae54',.1,.5), pink:std('#d9647c',.1,.5), sky:std('#4f9fd6',.1,.5),
+    ram:std('#dfe0e0',.55,.38), label:std('#e8e5dc',0,.7), ssd:std('#3c4046',.7,.38), blade:std('#d9622b',.05,.5,{ side:T3.DoubleSide }), rubber:std('#111',0,.95), led:new T3.MeshBasicMaterial({ color:'#fff' }),
+    wY:std('#d6a01f',0,.6), wR:std('#a93228',0,.6), wO:std('#cf6a21',0,.6), wK:std('#19191b',0,.6), wB:std('#2a4f94',0,.6), line:new T3.LineBasicMaterial({ color:'#fff' }),
+  };
+  /* 罩子盖着时，里面的零件要暗下来 */
+  const INSIDE = ['steelIn','brass','aluIn','cellIn','sink','zinc','pcb','black','dark','fin','pipe','ram','label','ssd','blade','wY','wR','wO','wK','wB'].map(k => M[k]); for (const m of INSIDE) m.envMap = scene.environment;
+
+  /* ---------- 几何工具 ---------- */
+  let parts = [], rotors = [], hot = [], cables = null, holes = 0, L = {};
+  const mesh = (g,m,p,x=0,y=0,z=0) => { const o = new T3.Mesh(g,m); o.position.set(x,y,z); o.castShadow = o.receiveShadow = true; p?.add(o); return o; };
+  const box = (p,m,w,h,d,x=0,y=0,z=0,r=.6) => mesh(new RoundedBoxGeometry(w,h,d,2,min(r,w/2.01,h/2.01,d/2.01)),m,p,x,y,z);
+  const cyl = (p,m,r,l,x=0,y=0,z=0,ax='y',r2=r,n=28) => { const o = mesh(new T3.CylinderGeometry(r2,r,l,n),m,p,x,y,z); if (ax==='z') o.rotation.x = PI/2; if (ax==='x') o.rotation.z = PI/2; return o; };
+  const rr = (P,w,h,r=0,x=0,y=0) => { const a = x-w/2, b = y-h/2, R = (Array.isArray(r)?r:[r,r,r,r]).map(v => { v = min(v,w/2-.01,h/2-.01); return v < .4 ? 0 : v; });
+    P.moveTo(a+R[0],b); P.lineTo(a+w-R[1],b); if (R[1]) P.absarc(a+w-R[1],b+R[1],R[1],-PI/2,0); P.lineTo(a+w,b+h-R[2]); if (R[2]) P.absarc(a+w-R[2],b+h-R[2],R[2],0,PI/2); P.lineTo(a+R[3],b+h); if (R[3]) P.absarc(a+R[3],b+h-R[3],R[3],PI/2,PI); if (R[0]) { P.lineTo(a,b+R[0]); P.absarc(a+R[0],b+R[0],R[0],PI,PI*1.5); } else P.closePath(); return P; };
+  const rect = (w,h,x=0,y=0,r=0) => rr(new T3.Path(),w,h,r,x,y), circ = (r,x=0,y=0) => new T3.Path().absarc(x,y,r,0,PI*2);
+  /* 一块板：外表面在 z=0，厚度朝里 */
+  const plate = (w,h,t,r=0,cut=[],b=min(.35,t*.22)) => { const s = rr(new T3.Shape(),w,h,r); s.holes.push(...cut); const g = new T3.ExtrudeGeometry(s,{ depth:t-2*b, bevelThickness:b, bevelSize:b, bevelOffset:-b, bevelSegments:1, curveSegments:10 }); g.translate(0,0,b-t); return BGU.toCreasedNormals(g,.3); };
+  const many = (p,g,m,pts) => { if (!pts.length) return; const o = new T3.InstancedMesh(g,m,pts.length), q = new T3.Matrix4(); pts.forEach((v,i) => o.setMatrixAt(i,q.makeTranslation(v[0],v[1],v[2]||0))); o.castShadow = o.receiveShadow = true; p.add(o); return o; };
+  const face = (p,k,x=0,y=0,z=0) => { const g = new Group(); g.position.set(x,y,z); if (k==='back') g.rotation.y = PI; if (k==='left') g.rotation.y = -PI/2; if (k==='right') g.rotation.y = PI/2; if (k==='top') g.rotation.x = -PI/2; if (k==='bottom') g.rotation.x = PI/2; p.add(g); return g; };
+  /* 双层球形孔：外面一层半球孔，里面一层错开半格，两层相交处自然打通成三个小孔 */
+  const flat = a => { const o = []; for (const p of a) if (!o.length || abs(p.x-o.at(-1).x)+abs(p.y-o.at(-1).y) > 1e-3) o.push(p); if (abs(o[0].x-o.at(-1).x)+abs(o[0].y-o.at(-1).y) < 1e-3) o.pop(); return o; };
+  const outl = (c,e=0) => flat(rr(new T3.Path(),c.w+2*e,c.h+2*e,(c.r||0)+(c.r?e:0),c.x||0,c.y||0).getPoints(7));
+  const cells = new Map();
+  function cell(D,t,mask) {
+    const id = D+'/'+mask; if (cells.has(id)) return cells.get(id);
+    const R = D/2, P = D*FIX.pitch, c = .18, off = P/sqrt(3), cc = sqrt(off*off+t*t), al = Math.acos(cc/2/R), ps = Math.atan2(off,t), q0 = Math.tan(Math.acos(c/R)/2), a1 = Math.tan((ps-al)/2), a2 = Math.tan((ps+al)/2), C = (a1+a2)/2, r = (a2-a1)/2, pos = [], nor = [], col = [];
+    const tri = (...v) => { const [a,b,e] = v, u = b.p.clone().sub(a.p).cross(e.p.clone().sub(a.p)); if (u.lengthSq() < 1e-12) return; if (u.dot(a.n) < 0) v.reverse(); for (const k of v) { pos.push(k.p.x,k.p.y,k.p.z); nor.push(k.n.x,k.n.y,k.n.z); col.push(k.c,k.c,k.c); } };
+    const quad = (a,b,e,f) => { tri(a,b,e); tri(a,e,f); };
+    /* 板面到孔边，再加一圈小倒角 */
+    const N = 36, rc = sqrt(R*R-c*c), up = V(0,0,1), ring = [...Array(N+1)].map((_,i) => { const a = PI/2+i*2*PI/N, k = P/2/cos(((i*2*PI/N)%(PI/3))-PI/6), u = V(cos(a),sin(a),0), n = V(-cos(a),-sin(a),1).normalize(); return [{ p:u.clone().multiplyScalar(k), n:up, c:1 },{ p:u.clone().multiplyScalar(R+c), n:up, c:1 },{ p:u.clone().multiplyScalar(R+c), n, c:1 },{ p:u.clone().multiplyScalar(rc).setZ(-c), n, c:1 }]; });
+    for (let i=0;i<N;i++) { quad(ring[i][0],ring[i][1],ring[i+1][1],ring[i+1][0]); quad(ring[i][2],ring[i][3],ring[i+1][3],ring[i+1][2]); }
+    /* 球面：在球极投影里，三个开口还是正圆，所以能分成三个规整的扇区 */
+    const ball = (x,y) => { const q = x*x+y*y, p = V(2*x/(1+q),2*y/(1+q),(q-1)/(1+q)); return { p:p.clone().multiplyScalar(R), n:p.clone().negate(), c:1-.5*(-p.z)**1.3 }; };
+    const be = Math.atan2(q0*sin(PI/3),q0*.5-C), ang = []; for (let i=0;i<=10;i++) ang.push(-be+2*be*i/10); for (let i=1;i<=10;i++) ang.push(be+(2*PI-2*be)*i/10);
+    const reach = a => { const x = cos(a), y = sin(a); let m = -C*x+sqrt(max(0,q0*q0-C*C*y*y)); for (const q of [1,-1]) { const e = .5*y/(q*sin(PI/3))-x, u = C/e; if (e > 1e-9 && u*y*q > -1e-9) m = min(m,u); } return m; };
+    for (let k=0;k<3;k++) { const f = PI/2+k*2*PI/3, at = (a,m) => { const x = C+cos(a)*m, y = sin(a)*m; return ball(x*cos(f)-y*sin(f),x*sin(f)+y*cos(f)); }, K = 3;
+      for (let i=0;i<ang.length-1;i++) { const [a,b] = [ang[i],ang[i+1]], ma = reach(a), mb = reach(b); for (let j=0;j<K;j++) quad(at(a,r+(ma-r)*j/K),at(a,r+(ma-r)*(j+1)/K),at(b,r+(mb-r)*(j+1)/K),at(b,r+(mb-r)*j/K)); if (!(mask>>k&1)) for (let j=0;j<3;j++) quad(at(a,r*j/3),at(a,r*(j+1)/3),at(b,r*(j+1)/3),at(b,r*j/3)); } }
+    const g = new T3.BufferGeometry(); g.setAttribute('position',new T3.Float32BufferAttribute(pos,3)); g.setAttribute('normal',new T3.Float32BufferAttribute(nor,3)); g.setAttribute('color',new T3.Float32BufferAttribute(col,3)); const o = BGU.mergeVertices(g,1e-4); cells.set(id,o); return o;
+  }
+  /* 一片蜂窝格子的外轮廓：相邻格子共用的边抵消，剩下的连成圈 */
+  function comb(pts,P,[ox,oy]) { const e = new Map(), h = P/sqrt(3), key = v => round((v.x-ox)/P*2)+','+round((v.y-oy)/h*2); for (const [x,y] of pts) { const c = [...Array(6)].map((_,i) => ({ x:x+cos(PI/2+i*PI/3)*h, y:y+sin(PI/2+i*PI/3)*h })); for (let i=0;i<6;i++) { const a = c[i], b = c[(i+1)%6], k = key(b)+'|'+key(a); if (e.has(k)) e.delete(k); else e.set(key(a)+'|'+key(b),[a,b]); } }
+    const next = new Map([...e.values()].map(([a,b]) => [key(a),[a,b]])), out = []; while (next.size) { let [k,[a,b]] = next.entries().next().value; const l = []; while (next.has(k)) { [a,b] = next.get(k); next.delete(k); l.push(new T3.Vector2(a.x,a.y)); k = key(b); } out.push(l); } return out; }
+  const wall = (rings,flip) => { const p = [], n = rings[0].l.length; for (let k=0;k<rings.length-1;k++) { const u = rings[k], d = rings[k+1]; for (let i=0;i<n;i++) { const j = (i+1)%n, a = [u.l[i].x,u.l[i].y,u.z], b = [d.l[i].x,d.l[i].y,d.z], c = [d.l[j].x,d.l[j].y,d.z], e = [u.l[j].x,u.l[j].y,u.z]; p.push(...(flip ? [...a,...c,...b,...a,...e,...c] : [...a,...b,...c,...a,...c,...e])); } } const g = new T3.BufferGeometry(); g.setAttribute('position',new T3.Float32BufferAttribute(p,3)); return BGU.toCreasedNormals(g,.5); };
+  /* 一块 CNC 平板：外表面 z=0，cut 是直通的开孔，fields 是打球形孔的区域 */
+  function pan(p,w,h,t,{ r=1.8, cut=[], fields=[], m=M.alu, mi=M.aluIn }={}) {
+    const D = S.hole, P = D*FIX.pitch, V3 = P*sqrt(3)/2, off = P/sqrt(3), b = .35, A = [], B = new Map();
+    for (const f of fields) { const x0 = f.x||0, y0 = f.y||0, nr = floor((f.h-D)/V3)+1, nc = floor((f.w-D)/P)+1; if (nr < 1 || nc < 2) continue; for (let j=0;j<nr;j++) { const n = nc-(j&1); for (let i=0;i<n;i++) A.push([x0+(i-(n-1)/2)*P,y0+((nr-1)/2-j)*V3]); } }
+    for (const [x,y] of A) [[0,off],[-P/2,-off/2],[P/2,-off/2]].forEach(([u,v],k) => { const X = x+u, Y = y+v, id = round((X-A[0][0])/P*2)+','+round((Y-A[0][1])/off*2), o = B.get(id) || [X,Y,0]; o[2] |= 1<<[0,2,1][k]; B.set(id,o); });
+    const box0 = { w, h, r }, face0 = (holes,z,back) => { const s = new T3.Shape(outl(box0,-b)); for (const l of holes) s.holes.push(new T3.Path(l)); const g = new T3.ShapeGeometry(s); if (back) { const i = g.index.array; for (let k=0;k<i.length;k+=3) [i[k],i[k+1]] = [i[k+1],i[k]]; const n = g.attributes.normal; for (let k=0;k<n.count;k++) n.setZ(k,-1); } return mesh(g,back?mi:m,p,0,0,z); };
+    const cuts = cut.map(c => outl(c,c.r?b:0)); face0([...cuts,...(A.length ? comb(A,P,A[0]) : [])],0); face0([...cuts,...(A.length ? comb([...B.values()],P,A[0]) : [])],-t,true);
+    mesh(wall([{ l:outl(box0,-b), z:0 },{ l:outl(box0), z:-b },{ l:outl(box0), z:b-t },{ l:outl(box0,-b), z:-t }]),m,p); for (const c of cut) mesh(wall([{ l:outl(c,c.r?b:0), z:0 },{ l:outl(c), z:-b },{ l:outl(c), z:b-t },{ l:outl(c,c.r?b:0), z:-t }],true),m,p);
+    if (A.length) { many(p,cell(D,t,7),M.cell,A); const by = {}; for (const o of B.values()) (by[o[2]] ||= []).push([o[0],o[1]]); for (const k in by) { const g = new Group(); g.rotation.x = PI; g.position.z = -t; p.add(g); many(g,cell(D,t,+k),M.cellIn,by[k].map(([x,y]) => [x,-y])); } holes += A.length; }
+  }
+  const row2 = (n,pitch,w,h,x=0,y=0) => [...Array(n)].map((_,i) => ({ w, h, r:min(w,h)/2-.02, x:x+(i-(n-1)/2)*pitch, y }));
+  const slots = (nx,ny,px,py,w,h,x=0,y=0) => { const a = []; for (let i=0;i<nx;i++) for (let j=0;j<ny;j++) a.push(rect(w,h,x+(i-(nx-1)/2)*px,y+(j-(ny-1)/2)*py,min(w,h)/2-.02)); return a; };
+  const screw = (p,k,x,y,z,r=2.7,m=M.zinc) => { const g = face(p,k,x,y,z); cyl(g,m,r,1.3,0,0,.6,'z',r*.86,20); cyl(g,M.hole,r*.42,.5,0,0,1.15,'z',r*.42,6); return g; };
+  const tube = (p,m,r,pts,seg=40) => mesh(new T3.TubeGeometry(new T3.CatmullRomCurve3(pts.map(a => V(...a)),false,'centripetal'),seg,r,7),m,p);
+  const part = (x,y,z,hood) => { const g = new Group(); g.userData = { to:V(x,y,z), hood }; root.add(g); parts.push(g); return g; };
+
+  /* 风扇：朝 +z，按 92mm 画 */
+  const FAN = (() => { const s = rr(new T3.Shape(),92,92,7); s.holes.push(circ(43.5)); for (const x of [-1,1]) for (const y of [-1,1]) s.holes.push(circ(2.2,x*41.2,y*41.2));
+    const frame = BGU.toCreasedNormals(new T3.ExtrudeGeometry(s,{ depth:13, bevelThickness:1, bevelSize:1, bevelOffset:-1, bevelSegments:2, curveSegments:28 }).translate(0,0,-6.5),.3), bl = [];
+    for (let i=0;i<9;i++) { const g = new T3.PlaneGeometry(1,1,10,10), a = g.attributes.position; for (let k=0;k<a.count;k++) { const u = a.getX(k), v = a.getY(k)+.5, R = 14+v*28, th = u*(.6-.04*v)+v*v*.62+i*PI*2/9; a.setXYZ(k,cos(th)*R,sin(th)*R,u*(10-3*v)+sin(u*PI)*1.4); } g.computeVertexNormals(); bl.push(g); }
+    return { frame, blades:BGU.mergeGeometries(bl), hub:BGU.toCreasedNormals(new T3.CylinderGeometry(14,15,11,40).rotateX(PI/2),.5), cap:new T3.CylinderGeometry(10.5,10.5,.6,40).rotateX(PI/2), ring:new T3.TorusGeometry(10.8,.45,8,48), strut:new T3.BoxGeometry(88,3,2) }; })();
+  function fan(p,size,x,y,z,ax='z') { const g = new Group(), ro = new Group(), k = size/92; g.position.set(x,y,z); g.scale.set(k,k,size < 60 ? .8 : 1); if (ax==='y') g.rotation.x = -PI/2; mesh(FAN.frame,M.dark,g); mesh(FAN.blades,M.blade,ro); mesh(FAN.hub,M.dark,ro); mesh(FAN.cap,M.silver,ro,0,0,5.7); mesh(FAN.ring,M.blade,ro,0,0,5.8); for (const a of [0,PI/2]) mesh(FAN.strut,M.dark,g,0,0,-6).rotation.z = a+PI/4; g.add(ro); rotors.push(ro); p.add(g); return g; }
+
+  /* ---------- 尺寸推算 ---------- */
+  function layout() { const { w,h,d } = S, F = FIX, T = round(S.hole*F.thick*10)/10, iw = w/2-T, zr = -d/2+.9, zb = -d/2+T+.5, zt = zb+F.board, zf = d/2-T, floorY = T, tray = T+F.deck+F.tray, yb = tray+F.standoff+F.pcb, room = h-T-F.air-yb-F.cpu, sx = -iw+6.4+36, xm = sx+39.4, px = xm+3.3+F.psu[0]/2;
+    return { T, iw, zr, zb, zt, zf, tray, yb, room, sx, xm, px, xl:-iw+3.1, xr:px+F.psu[0]/2+3.3, pz:-d/2+.8, cooler:min(F.cooler,max(37,room)), cable:zf-zt, lift:F.pad+S.base+S.gap, under:T+F.lift }; }
+  /* 柔和的接触阴影：底座缝隙里一层，桌面上一层 */
+  const blur = (w,d,out,edge) => { const n = 128, c = document.createElement('canvas'), x = c.getContext('2d'); c.width = c.height = n; const im = x.createImageData(n,n), f = (v,h) => { const t = min(1,max(0,(h-abs(v))/edge/2+.5)); return t*t*(3-2*t); }; for (let j=0;j<n;j++) for (let i=0;i<n;i++) im.data[(j*n+i)*4+3] = 255*f(((i+.5)/n-.5)*(w+2*out),w/2)*f(((j+.5)/n-.5)*(d+2*out),d/2); x.putImageData(im,0,0); return new T3.CanvasTexture(c); };
+  let soft = [], bs0 = null;
+  const shade = (p,w,d,out,edge,y,o,gap) => { const m = new T3.Mesh(new T3.PlaneGeometry((w+2*out),(d+2*out)),new T3.MeshBasicMaterial({ map:blur(w,d,out,edge), color:'#000', transparent:true, depthWrite:false, opacity:o })); m.rotation.x = -PI/2; m.position.y = y; m.userData = { o, gap }; m.name = 'soft'; p.add(m); soft.push(m); };
+  const post = (p,x,y0,y1,z) => { cyl(p,M.brass,2.9,y1-y0,x,(y0+y1)/2,z,'y',2.9,6); for (const y of [y0+.2,y1-.2]) cyl(p,M.brass,2.2,.8,x,y,z,'y'); };
+
+  /* ---------- 外罩：顶板加左右两块侧板，整个往上提 ---------- */
+  function buildShell() {
+    const { w,h,d } = S, { T } = L, top = part(0,215,0,true), sh = h-2*T-.4, sl = d-2*T-.5, bk = h-T;
+    pan(face(top,'top',0,h,0),w,d,T,{ fields:[{ w:w-14, h:d-14 }] });
+    for (const s of [-1,1]) { const k = s<0?'left':'right', g = part(s*75,70,0,true); pan(face(g,k,s*w/2,h/2,0),sl,sh,T,{ r:.8, fields:[{ w:sl-10, h:sh-10 }] }); for (const z of [-1,1]) { box(g,M.aluIn,6,6,22,s*(L.iw-3),bk-3.2,z*d*.28,.4); cyl(g,M.steelIn,1.6,6.6,s*(L.iw-3),bk-3.2,z*d*.28,'x'); } }
+  }
+
+  /* ---------- 骨架：底座、底板、前后板、主板托板，全是平板加铜柱 ---------- */
+  function buildFrame() {
+    const { w,h,d,gap,base } = S, { T,iw,zb,zt,zf,tray,yb,sx,xm,px,xl,xr,under } = L, H = h-2*T-.4, Y = y => y-h/2, t3 = FIX.tray, pf = FIX.psu;
+    const bs = bs0 = part(0,0,0); shade(bs,w-9,d-9,4.4,5,-gap+.12,.86,true); shade(bs,w-4,d-4,34,16,-gap-base-FIX.pad+.15,.5); pan(face(bs,'top',0,-gap,0),w,d,base,{ mi:M.alu }); for (const x of [-1,1]) for (const z of [-1,1]) { cyl(bs,M.alu,8,gap,x*(w/2-30),-gap/2,z*(d/2-30)); cyl(bs,M.rubber,9,FIX.pad,x*(w/2-20),-gap-base-FIX.pad/2,z*(d/2-20)); }
+    const fl = part(0,28,0); pan(face(fl,'bottom',0,0,0),w,d,T,{ cut:[...row2(5,13,7,46,px,34),...row2(5,13,7,46,px,-22),...row2(4,15,7,42,sx,34),...row2(4,15,7,42,sx,-20)] });
+    const zz = [zb+5,zf-6]; for (const z of zz) for (const x of [xl,xm,xr]) post(fl,x,T,T+FIX.deck,z);
+    /* 托板 */
+    const tr = part(0,78,0), tl = zf-zb-.6, tc = (zb+zf)/2, V2 = z => tc-z, cz = min(18,L.cable-9), zc = zt+2+cz/2; pan(face(tr,'top',0,tray,tc),2*iw-.8,tl,t3,{ m:M.aluIn, cut:[{ w:86, h:82, r:5, x:5, y:V2(zb+84) },...row2(2,15,8,96,-63,V2(zb+88)),...row2(2,14,8,96,67,V2(zb+92)),{ w:62, h:cz, r:3, x:42, y:V2(zc) },{ w:58, h:cz, r:3, x:-32, y:V2(zc) }] });
+    for (const [x,z] of [[-78.7,33],[78.7,10],[-78.7,163.5],[78.7,163.5]]) cyl(tr,M.brass,2.9,FIX.standoff,x,tray+FIX.standoff/2,zb+z,'y',2.9,6); for (const z of zz) for (const x of [xl,xm,xr]) if (abs(x-xm) < 1 || z > 0) screw(tr,'top',x,tray,z,2.4,M.brass); for (const s of [-1,1]) post(tr,s*(iw-4),tray,h-T-.6,zf-6);
+    /* 后板 */
+    const re = part(0,45,-95), b = face(re,'back',0,h/2,-d/2), io = yb+20.5, y1 = io+22.6, y2 = h-T, mid = under+pf[1]/2; pan(b,w,H,T,{ cut:[{ w:158.6, h:44.6, r:.8, y:Y(io) },{ w:pf[0]+1, h:pf[1]+1, r:.8, x:-px, y:Y(mid) },{ w:73, h:pf[1]+1, r:.8, x:-sx, y:Y(mid) }], fields:[{ w:w-14, h:y2-y1-6, y:Y((y1+y2)/2) }] });
+    for (const [x,y] of [[xl,T+5],[xr,T+5],[xm,T+5],[xl,io-28],[xr,io-28]]) screw(re,'back',x,y,-d/2,1.9,M.steel);
+    /* 前板：下面一排开关和接口，上面全是孔 */
+    const fr = part(0,45,95), f = face(fr,'front',0,h/2,d/2), sy = T+(FIX.strip-T)/2+1, X = w/2, bx = X-22, cx = X-41, ax = X-58, c0 = { r:.8 }; pan(f,w,H,T,{ cut:[{ w:14.6, h:14.6, r:7.28, x:bx, y:Y(sy) },{ w:9.8, h:4, r:1.98, x:cx, y:Y(sy) },{ w:14.4, h:6.8, r:.9, x:ax, y:Y(sy) }], fields:[{ w:w-14, h:h-T-5-FIX.strip, y:Y((FIX.strip+h-T-5)/2) }] });
+    const z = d/2; cyl(fr,M.alu,6.9,4,bx,sy,z-2.1,'z',6.9,48); cyl(fr,M.led,.7,.3,bx,sy,z,'z',.7,16); cyl(fr,M.hole,7.3,.4,bx,sy,z-3.6,'z',7.3,40);
+    box(fr,M.steel,9.4,3.6,4,cx,sy,z-2.8,1.7); box(fr,M.hole,8.2,2.4,.4,cx,sy,z-.75,1.1); box(fr,M.steel,6,.7,.5,cx,sy,z-.6,.2); box(fr,M.steel,14,6.4,4,ax,sy,z-2.8,.7); box(fr,M.hole,12.4,4.8,.4,ax,sy,z-.75,.3); box(fr,M.blue,11.2,1.8,.5,ax,sy+1,z-.6,.2);
+    box(fr,M.pcb,60,1.4,14,X-40,sy-6.4,zf-8,.3); for (const [x,ww,hh] of [[bx,11,11],[cx,9,6],[ax,14,8]]) box(fr,M.steel,ww,hh,11,x,sy,zf-6,.6);
+  }
+
+  /* ---------- 主板 ---------- */
+  function buildBoard() {
+    const { yb,zb,zr } = L, p = part(0,112,0), B = FIX.board, Z = z => zb+z, up = (m,w,h,d,x,z,r) => box(p,m,w,h,d,x,yb+h/2,Z(z),r);
+    box(p,M.pcb,B,FIX.pcb,B,0,yb-FIX.pcb/2,Z(B/2),.3);
+    for (const [x,z] of [[-78.7,33],[78.7,10],[-78.7,163.5],[78.7,163.5]]) { cyl(p,M.brass,4.2,.2,x,yb+.1,Z(z)); screw(p,'top',x,yb+.1,Z(z),3); }
+    /* 插座和 CPU */
+    const cx = 5, cz = 84; up(M.steelIn,56,3,58,cx,cz,1); up(M.black,48,3.6,50,cx,cz,.6); up(M.sink,37,FIX.cpu-.2,37,cx,cz,1); cyl(p,M.steelIn,1,54,cx+30,yb+4,Z(cz),'z');
+    /* 供电：电感、电容、散热片 */
+    many(p,new RoundedBoxGeometry(7,6.5,7,2,.8),M.dark,[...Array(7)].map((_,i) => [cx-30+i*10,yb+3.2,Z(43)])); many(p,new RoundedBoxGeometry(7,6.5,7,2,.8),M.dark,[...Array(6)].map((_,i) => [cx+44,yb+3.2,Z(58+i*9.4)]));
+    many(p,new T3.CylinderGeometry(3,3,8.5,20),M.sink,[...Array(5)].map((_,i) => [cx+53,yb+4.2,Z(60+i*9)])); many(p,new T3.CylinderGeometry(2.5,2.5,7,18),M.sink,[[-60,yb+3.5,Z(120)],[-60,yb+3.5,Z(127)],[-60,yb+3.5,Z(134)],[62,yb+3.5,Z(150)],[55,yb+3.5,Z(150)]]);
+    many(p,new T3.BoxGeometry(2.2,.9,1.2),M.zinc,[...Array(70)].map((_,i) => [-68+((i*37)%132),yb+.45,Z(38+((i*53)%126))])); many(p,new T3.BoxGeometry(5,1.2,5),M.black,[...Array(12)].map((_,i) => [-64+((i*61)%124),yb+.6,Z(116+((i*29)%46))]));
+    const sink = new T3.Shape(); sink.moveTo(0,0); sink.lineTo(30,0); sink.lineTo(30,20); sink.lineTo(20,36); sink.lineTo(0,36); sink.closePath(); const sk = mesh(BGU.toCreasedNormals(new T3.ExtrudeGeometry(sink,{ depth:104, bevelThickness:.8, bevelSize:.8, bevelOffset:-.8, bevelSegments:2 }),.3),M.sink,p,-26,yb+6,Z(4)); sk.rotation.y = -PI/2; sk.position.x = 78; many(p,new T3.BoxGeometry(100,.8,.9),M.dark,[0,1,2,3,4].map(i => [26,yb+42.1,Z(8+i*3.2)]));
+    /* M.2 散热片、芯片组、显卡槽、接口 */
+    up(M.sink,24,7,82,-52,88,1.2); many(p,new T3.BoxGeometry(.9,.7,72),M.dark,[...Array(7)].map((_,i) => [-61+i*3,yb+7.2,Z(88)]));
+    up(M.black,7.4,11.2,89,-77,98,.5); up(M.hole,1.7,.6,84,-77,98,.2).position.y = yb+11.3; up(M.zinc,9.4,9.5,2,-77,53,.3);
+    up(M.black,52,11,9.6,44,164.5,.6); many(p,new T3.BoxGeometry(2.9,.5,2.9),M.hole,[...Array(24)].map((_,i) => [44-23+(i%12)*4.18,yb+11.1,Z(162.4+floor(i/12)*4.2)]));
+    up(M.black,17.4,11,9.4,70,34,.6); up(M.wB,20,8,9,-14,165,.5); for (const x of [-34,-50]) { up(M.black,14,8.6,8,x,165,.5); up(M.hole,11,.6,4.4,x,165,.2).position.y = yb+8.6; }
+    /* 后置接口：挡板、端口 */
+    const io = face(p,'back',0,yb+20.5,zr-.2), Q = (u,v,w,h,m,d=1.2,r=.5) => box(io,m,w,h,d,u-79,v-22,.4,r); mesh(plate(158,44,1,1.4),M.io,io,0,0,.3);
+    const usb = (u,v,c) => { Q(u,v,14.6,6.8,M.steel,1.4); Q(u,v,12.6,4.8,M.hole,1.9,.2); Q(u,v+1.1,11,1.7,c,2.1,.1); }, usbc = (u,v) => { Q(u,v,9.6,4,M.steel,1.4,1.9); Q(u,v,7.6,2.2,M.hole,1.9,1); };
+    Q(17,31,18,7,M.steel,1.4); Q(17,31,16,5,M.hole,1.9,.3); Q(17,13,16,6.4,M.steel,1.4); Q(17,13,14,4.4,M.hole,1.9,1); cyl(io,M.black,2.4,1.6,33-79,-4,.9,'z');
+    usb(50,33,M.blue); usb(50,24,M.blue); usbc(50,10); usb(71,31,M.black); usb(71,22,M.black); usbc(71,10); Q(105,31,17,14,M.steel,1.4); Q(105,31,13,10.4,M.red,1.9,.4); Q(105,29.6,10,6,M.hole,2.1,.2); usb(105,17,M.blue); usb(105,8,M.blue);
+    for (const v of [32,12]) { cyl(io,M.gold,5.4,2,125-79,v-22,.9,'z',5.4,6); cyl(io,M.gold,3.3,9,125-79,v-22,4.6,'z'); cyl(io,M.hole,1.7,.5,125-79,v-22,9.2,'z'); } [[34,M.sky],[22.5,M.green],[11,M.pink]].forEach(([v,m]) => { cyl(io,m,4.3,1.6,146-79,v-22,.9,'z'); cyl(io,M.hole,1.9,.6,146-79,v-22,1.7,'z'); });
+    for (const [x,w,hh,dd] of [[62,20,34,18],[29,16,34,20],[8,16,32,20],[-26,18,34,24],[-67,14,38,14]]) up(M.steelIn,w,hh,dd,x,dd/2+.5,.5);
+    /* 内存 */
+    const ram = part(0,142,0); for (const z of [143,152.5]) { box(p,M.black,142,6,6.4,2,yb+3,Z(z),.6); for (const s of [-1,1]) box(p,M.dark,5,13,6.6,2+s*71,yb+6.5,Z(z),1); box(ram,M.pcb,133,29,1.3,2,yb+18,Z(z),.2); const sp = new T3.Shape(); sp.moveTo(-66,0); sp.lineTo(66,0); sp.lineTo(66,22); sp.lineTo(56,28); sp.lineTo(12,28); sp.lineTo(7,25); sp.lineTo(-7,25); sp.lineTo(-12,28); sp.lineTo(-56,28); sp.lineTo(-66,22); sp.closePath(); mesh(BGU.toCreasedNormals(new T3.ExtrudeGeometry(sp,{ depth:5, bevelThickness:.7, bevelSize:.7, bevelOffset:-.7, bevelSegments:2 }),.3),M.ram,ram,2,yb+8,Z(z)-2.5); box(ram,M.dark,40,7,6.8,2,yb+19,Z(z),.4); }
+    L.cx = cx; L.cz = Z(cz);
+  }
+
+  /* ---------- 下压式散热器 ---------- */
+  function buildCooler() {
+    const { yb,cx,cz,cooler:H } = L, p = part(0,170,0), y0 = yb+FIX.cpu, fb = max(13,H*.34), ft = H-15, N = 44, W = 94;
+    box(p,M.pipe,42,5,42,cx,y0+2.5,cz,1); box(p,M.steelIn,96,2.4,12,cx,y0+6,cz,1); for (const x of [-1,1]) for (const z of [-1,1]) { box(p,M.steelIn,10,2,30,cx+x*40,y0+4.8,cz+z*20,1); cyl(p,M.steelIn,3,10,cx+x*39,y0+1,cz+z*39); }
+    many(p,new T3.BoxGeometry(W,ft-fb,.45),M.fin,Array.from({ length:N },(_,i) => [cx,y0+(fb+ft)/2,cz-W/2+W/N*(i+.5)])); for (const s of [-1,1]) box(p,M.fin,.8,ft-fb-2,W-1,cx+s*(W/2-6),y0+(fb+ft)/2,cz,.2);
+    for (let i=0;i<4;i++) for (const s of [-1,1]) { const z = cz-13.5+i*9, zo = cz-31+i*20.5, ym = (fb+ft)/2, X = W/2+3; tube(p,M.pipe,3,[[cx+s*4,y0+5,z],[cx+s*24,y0+5,z],[cx+s*(X-8),y0+7,(z+zo)/2],[cx+s*X,y0+(5+ym)/2,zo],[cx+s*(X-6),y0+ym-1,zo],[cx+s*20,y0+ym,zo]],44); cyl(p,M.pipe,3,3,cx+s*(W/2-1),y0+ym,zo,'x',1.2,16); }
+    fan(p,W,cx,y0+H-7.5,cz,'y'); for (const s of [-1,1]) tube(p,M.steelIn,.7,[[cx+s*47,y0+ft-14,cz-30],[cx+s*48,y0+H-3,cz-34],[cx+s*42,y0+H+.4,cz-38],[cx+s*48.4,y0+H-1,cz],[cx+s*42,y0+H+.4,cz+38],[cx+s*48,y0+H-3,cz+34],[cx+s*47,y0+ft-14,cz+30]],60);
+  }
+
+  /* ---------- Flex 电源、SSD 抽屉（平托板加平面板） ---------- */
+  function buildLower() {
+    const { px,sx,pz,T,under } = L, [w,h,l] = FIX.psu, y = under+h/2, p = part(0,44,0);
+    for (const [k,a,b,u,v,q] of [['left',l,h,-w/2,0,0],['right',l,h,w/2,0,0],['top',w,l,0,h/2,0],['bottom',w,l,0,-h/2,0],['front',w,h,0,0,l/2]]) mesh(plate(a,b,1,.8,k==='front'?[rect(24,14,-18,2,3),...slots(5,3,6,8,4,5,20,0)]:k==='right'?slots(9,1,5,1,2.4,24,-48,0):[]),M.zinc,face(p,k,px+u,y+v,pz+l/2+q));
+    box(p,M.black,w-3,h-3,l-14,px,y,pz+l/2,.5); const b = face(p,'back',px,y,pz), dots = []; for (let j=-4;j<=4;j++) for (let i=-6;i<=6;i++) { const u = i*5.2+(j&1?2.6:0), v = j*4.5; if (u*u+v*v < 17.5*17.5) dots.push(circ(1.9,u-14,v)); }
+    mesh(plate(w,h,1,.8,[...dots,rect(27,20,24,0,1.5)]),M.steel,b); fan(p,36,px+14,y,pz+9).rotation.y = PI; box(b,M.black,31,25,1.4,24,0,.2,1.6); box(b,M.hole,25,18,1,24,0,.6,1.4); for (const [u,v] of [[17.5,0],[24,4],[30.5,0]]) box(b,M.silver,1.8,4.6,1.2,u,v,.9,.3);
+    mesh(plate(84,29,.2,1),M.label,face(p,'right',px+w/2+.15,y,pz+l/2+14)); mesh(plate(56,92,.2,1),M.label,face(p,'top',px,y+h/2+.15,pz+l/2)); many(p,new T3.BoxGeometry(42,.12,1.3),M.zinc,[...Array(9)].map((_,i) => [px,y+h/2+.28,pz+44+i*7])); box(p,M.dark,26,16,4,px-18,y+2,pz+l+1,2);
+    for (const [x,z] of [[-30,16],[30,16],[-30,l-14],[30,l-14]]) box(p,M.rubber,12,FIX.lift,12,px+x,T+FIX.lift/2,pz+z,.6);
+    for (let i=0;i<3;i++) { const g = part(0,44,-(34+i*34)), yy = y+(i-1)*13.8, z0 = pz+3; const f = face(g,'back',sx,yy,pz-.4); mesh(plate(72.2,13.4,2.4,1,[...[...Array(7)].map((_,k) => circ(2.6,-28+k*7.4,0))]),M.alu,f); cyl(f,M.alu,4,3,27,0,1.2,'z',4,32); cyl(f,M.hole,1.5,.4,27,0,2.6,'z',1.5,6); box(g,M.aluIn,71,1.5,104,sx,yy-5,z0+51,.3);
+      box(g,M.ssd,FIX.ssd[0]-.6,FIX.ssd[1],FIX.ssd[2],sx,yy-.7,z0+3+FIX.ssd[2]/2,.9); box(g,M.label,52,.3,62,sx,yy+2.9,z0+54,.1); box(g,M.pipe,52,.32,9,sx,yy+2.92,z0+27,.1); box(g,M.black,40,4.6,5,sx+8,yy-.8,z0+FIX.ssd[2]+3,.4); }
+    const gd = part(0,28,0); for (const s of [-1,1]) mesh(plate(100,FIX.deck-1,.8,0,slots(4,3,22,13.8,15,6)),M.aluIn,face(gd,s<0?'left':'right',sx+s*36.4,T+FIX.deck/2,pz+T+52));
+  }
+
+  /* ---------- 走线 ---------- */
+  function buildWires() {
+    const { px,yb,zb,zt,zf,pz,sx,cx,cz,cooler,under,tray } = L, g = cables = new Group(); root.add(g); const pf = pz+FIX.psu[2]+2, mid = (zt+zf)/2, py = under+22, far = min(zf-3,mid+7), cols = [M.wY,M.wK,M.wR,M.wO,M.wK,M.wY,M.wR,M.wK,M.wO,M.wY,M.wK,M.wR];
+    for (let i=0;i<12;i++) for (let j=0;j<2;j++) { const x = 44-23+i*4.18, a = (i*5+j*3)%12, u = (a%4-1.5)*3, v = (floor(a/4)-1)*3; tube(g,cols[(i+j*5)%12],.95,[[px-18+u,py+v,pf-2],[px-16+u,py+v-1,pf+8],[(px-14+x)/2+u*.6,py+6+j*2,mid-5+v*.5],[x*.92+3,tray-6,mid+1-j*3],[x+u*.12,yb+8,far-j*3],[x+u*.12,yb+21+(i%3),zt+4-j*3],[x,yb+23,zb+166.5-j*4],[x,yb+11,zb+166.6-j*4.2]],54); }
+    box(g,M.wK,51,9,9.2,44,yb+14,zb+164.5,.6);
+    for (let i=0;i<8;i++) { const u = (i%4)*2, v = floor(i/4)*2; tube(g,i<4?M.wY:M.wK,.95,[[px-10+u,py+5+v,pf-2],[px+8+u,py+6+v,pf+9],[62+u,tray-4+v,mid+v],[70+u*.8,yb+4+v,zt+5],[77+u*.7,yb+7+v,zb+150],[78.4+u*.7,yb+8+v,zb+70],[78+u*.3,yb+17+v,zb+45],[64+i%4*4.1,yb+21,zb+35+v],[64+i%4*4.1,yb+10,zb+32+v*2]],64); }
+    box(g,M.wK,17,8,9,70,yb+14,zb+34,.6);
+    for (let i=0;i<3;i++) { const yy = under+FIX.psu[1]/2+(i-1)*13.8-.8, z0 = pz+108, tx = i<2 ? -34-i*16 : -14; tube(g,i===1?M.wB:M.wR,1.7,[[sx+16,yy,z0],[sx+15+i*2,yy,z0+20],[sx+14+i*3,yy+3,mid-22+i*3],[tx-2,tray-8,mid-i*2],[tx,yb+3,far-2-i*2],[tx,yb+19,zt+3],[tx,yb+19,zb+165.5],[tx,yb+8,zb+165]],60); for (let k=0;k<3;k++) tube(g,[M.wY,M.wR,M.wK][k],.85,[[sx-2-k*2,yy,z0],[sx+2-k*2,yy,z0+16],[-2+k*2,18+i*4,mid-16],[px-24+k*2,py-6+i*2,mid-10],[px-22+k*2,py-4+i*2,pf]],50); }
+    tube(g,M.wK,2.4,[[S.w/2-56,12,zf-15],[20,14,mid-6],[-10,30,mid-4],[-14,tray+2,mid],[-14,yb+18,zt+3],[-14,yb+8,zb+165]],50);
+    tube(g,M.wK,1.2,[[cx-44,yb+FIX.cpu+cooler-9,cz-40],[cx-54,yb+FIX.cpu+cooler-14,cz-44],[cx-58,yb+22,cz-50],[cx-50,yb+8,cz-46]],40);
+  }
+
+  /* ---------- 尺寸线 ---------- */
+  const tags = ['w','h','d'].map(() => $('tags').appendChild(document.createElement('span'))), at = [V(),V(),V()], near = { x:-1, z:1 };
+  function drawDims() { dims.children.forEach(o => o.geometry.dispose()); dims.clear(); const { w,d } = S, h = S.h+L.lift, f = near.z, y0 = 0, k = 5, zw = f*(d/2+28), q = -near.x*(w/2+20), x2 = near.x*(w/2+22), v = [-w/2,1,zw,w/2,1,zw, q,y0,f*d/2,q,y0+h,f*d/2, x2,1,-d/2,x2,1,d/2];
+    for (const x of [-w/2,w/2]) v.push(x,1,zw-k,x,1,zw+k); for (const y of [y0,y0+h]) v.push(q-k,y,f*d/2,q+k,y,f*d/2); for (const z of [-d/2,d/2]) v.push(x2-k,1,z,x2+k,1,z);
+    dims.add(new T3.LineSegments(new T3.BufferGeometry().setAttribute('position',new T3.Float32BufferAttribute(v,3)),M.line)); at[0].set(0,1,zw); at[1].set(q,y0+h/2,f*d/2); at[2].set(x2,1,0); tags.forEach((e,i) => { e.textContent = '宽高深'[i]+' '+Math.round([w,h,d][i]*10)/10; }); }
+
+  /* ---------- 组装、镜头 ---------- */
+  const keepGeo = { has:g => Object.values(FAN).includes(g) || [...cells.values()].includes(g) };
+  function build() {
+    root.traverse(o => { if (o.geometry && !keepGeo.has(o.geometry)) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); }); root.clear(); parts = []; rotors = []; cables = null; holes = 0; soft.forEach(m => { m.material.map.dispose(); m.material.dispose(); }); soft = []; L = layout(); root.position.y = L.lift/100;
+    buildShell(); buildFrame(); const a = parts.length; buildBoard(); buildCooler(); buildLower(); hot = parts.slice(a); buildWires(); drawDims(); paint(); pose();
+    const { w,d } = S, h = S.h+L.lift, lim = floor(L.room+.01); $('facts').innerHTML = `<span>宽 <b>${w}</b> × 深 <b>${d}</b> × 高 <b>${+h.toFixed(1)}</b> mm（含底座）</span><span>体积 <b>${(w*h*d/1e6).toFixed(1)}</b> L</span><span>板厚 <b>${L.T}</b> mm</span><span>散热器限高 <b>${lim}</b> mm</span><span>主板前面留 <b>${round(L.cable)}</b> mm</span>`;
+    say(lim < 37 ? '这个高度连最矮的下压散热器都放不下，再高一点。' : lim < FIX.cooler ? `高度不够放 67 mm 散热器，图里已换成 ${round(L.cooler)} mm 的。` : '');
+  }
+  function paint() { for (const m of [M.alu,M.aluIn,M.cell,M.cellIn]) m.color.set(S.shell); M.blade.color.set(S.fan); dirty(); }
+  const bound = new T3.Box3(), size3 = V(), mid = V(); let was = 1, fly = null;
+  function pose() {
+    if (size3.x) was = dist(ray());
+    const e = S.explode/100, k = e*e*(3-2*e), s = S.slide/100; for (const p of parts) { p.position.copy(p.userData.to).multiplyScalar(k); if (p.userData.hood) p.position.y += s*S.h*1.12; } const lit = min(1,max(k,s)*3); for (const m of INSIDE) m.envMapIntensity = .07+.73*lit; soft.forEach(m => { m.material.opacity = m.userData.o*(m.userData.gap ? 1-min(1,k*4) : 1); }); hot.forEach(p => { p.visible = S.parts; });
+    cables.visible = S.parts && S.wires && e < .02; const show = S.dims && e < .02 && s < .02; dims.visible = show; tags.forEach(t => { t.hidden = !show; });
+    root.updateMatrixWorld(true); soft.forEach(m => m.removeFromParent()); bound.setFromObject(root); soft.forEach(m => bs0.add(m)); bound.min.y = 0; bound.getSize(size3); bound.getCenter(mid); const R = size3.length()/2; sun.position.set(-R*1.0,R*2.4,R*1.1).add(mid); sun.target.position.copy(mid); rim.position.set(R*1.5,R*1.3,-R*2).add(mid); rim.target.position.copy(mid); for (const l of [sun,rim]) { const c = l.shadow.camera; c.left = c.bottom = -R*1.12; c.right = c.top = R*1.12; c.near = .1; c.far = R*6; c.updateProjectionMatrix(); } dirty();
+  }
+  /* 取景：按当前方向，让模型正好落在标题和按钮之间 */
+  const ex = V(), ey = V(), ez = V(), pt = V();
+  function dist(dir) {
+    ez.copy(dir).normalize(); ex.set(0,1,0).cross(ez); if (ex.lengthSq() < 1e-6) ex.set(1,0,0); ex.normalize(); ey.copy(ez).cross(ex);
+    const b = $('stage').getBoundingClientRect(), H = b.height || 1, up = $('facts').getBoundingClientRect().bottom-b.top+14, dn = b.bottom-$('views').getBoundingClientRect().top+14, f = Math.tan(cam.fov*PI/360), tx = f*cam.aspect*.93, tu = f*max(.3,1-2*up/H), td = f*max(.3,1-2*dn/H), pad = dims.visible ? .3 : .06; let n = 1;
+    for (let i=0;i<8;i++) { pt.set((i&1?1:-1)*(size3.x/2+pad),(i&2?1:-1)*size3.y/2,(i&4?1:-1)*(size3.z/2+pad)); const x = pt.dot(ex), y = pt.dot(ey), z = pt.dot(ez); n = max(n,z+abs(x)/tx,z+(y>0?y/tu:-y/td)); }
+    return n;
+  }
+  const ray = () => cam.position.clone().sub(orbit.target);
+  function follow() { const v = ray(), n = dist(v); v.multiplyScalar(n/was); orbit.target.copy(mid); cam.position.copy(mid).add(v); was = n; }
+  function look(k,jump) { const a = VIEWS[k], v = V(a[0],a[1],a[2]).normalize(), to = mid.clone().addScaledVector(v,dist(v)); if (jump || matchMedia('(prefers-reduced-motion:reduce)').matches) { cam.position.copy(to); orbit.target.copy(mid); orbit.update(); dirty(); } else fly = { s:new T3.Spherical().setFromVector3(cam.position.clone().sub(orbit.target)), e:new T3.Spherical().setFromVector3(to.clone().sub(mid)), t0:orbit.target.clone(), t1:mid.clone(), t:0 }; }
+
+  let need = true; function dirty() { need = true; gl.shadowMap.needsUpdate = true; }
+  function size() { const b = $('stage').getBoundingClientRect(); if (!b.width || !b.height) return; was = dist(ray()); gl.setPixelRatio(min(devicePixelRatio,2)); gl.setSize(b.width,b.height,false); cam.aspect = b.width/b.height; cam.updateProjectionMatrix(); follow(); need = true; }
+  const p3 = V(), clock = new T3.Clock();
+  function render() { const nx = cam.position.x < -.05 ? -1 : cam.position.x > .05 ? 1 : near.x, nz = cam.position.z < -.05 ? -1 : cam.position.z > .05 ? 1 : near.z; if (nx !== near.x || nz !== near.z) { near.x = nx; near.z = nz; drawDims(); }
+    M.line.color.set(getComputedStyle($('stage')).color); gl.render(scene,cam); if (dims.visible) { const W = $('stage').clientWidth, H = $('stage').clientHeight; tags.forEach((e,i) => { p3.copy(at[i]).multiplyScalar(.01).project(cam); e.style.transform = `translate(${((p3.x+1)/2*W).toFixed(1)}px,${((1-p3.y)/2*H).toFixed(1)}px) translate(-50%,-50%)`; }); } }
+  let glide = null;
+  function loop() {
+    const dt = min(clock.getDelta(),.05);
+    if (glide) { glide.t = min(1,glide.t+dt*1.5); const k = glide.t<.5 ? 4*glide.t**3 : 1-((-2*glide.t+2)**3)/2; S.slide = glide.a+(glide.b-glide.a)*k; if (glide.t === 1) { S.slide = glide.b; glide = null; keep(); } sync(); pose(); follow(); }
+    if (fly) { fly.t = min(1,fly.t+dt*1.7); const k = 1-(1-fly.t)**3, { s,e } = fly; let da = e.theta-s.theta; da -= round(da/(2*PI))*2*PI; orbit.target.lerpVectors(fly.t0,fly.t1,k); cam.position.setFromSphericalCoords(s.radius+(e.radius-s.radius)*k,s.phi+(e.phi-s.phi)*k,s.theta+da*k).add(orbit.target); if (fly.t === 1) fly = null; need = true; }
+    orbit.autoRotate = S.turn; if (orbit.update(dt)) need = true;
+    if (S.spin && S.parts) { for (const r of rotors) r.rotation.z -= dt*8; need = true; }
+    if (need) { need = false; render(); }
+  }
+
+  /* ---------- 交互 ---------- */
+  const SOFT = new Set(['slide','explode','dims','parts','wires']), PAINT = new Set(['shell','fan']); let queued = false;
+  const rebuild = () => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; build(); follow(); }); };
+  function set(k,v) { if (S[k] === v) return; S[k] = v; sync(); if (SOFT.has(k)) { pose(); follow(); } else if (PAINT.has(k)) paint(); else if (k === 'bg' || k === 'spin' || k === 'turn') need = true; else rebuild(); }
+  $('form').addEventListener('submit',e => e.preventDefault());
+  $('form').addEventListener('input',e => { const t = e.target; fly = glide = null; if (t.type === 'range') set(t.id,+t.value); else if (t.type === 'radio') set(t.name,t.value); else if (t.type === 'checkbox') set(t.id,t.checked); });
+  $('form').addEventListener('change',e => { const t = e.target; if (t.type === 'number') { const k = t.id.slice(0,-2); t.blur(); if (t.value !== '') set(k,min(+t.max,max(+t.min,+t.value))); sync(); } keep(); });
+  $('form').addEventListener('click',e => { const v = e.target.dataset?.slide; if (v === undefined) return; fly = null; if (matchMedia('(prefers-reduced-motion:reduce)').matches) { set('slide',+v); keep(); } else glide = { a:S.slide, b:+v, t:0 }; });
+  $('views').addEventListener('click',e => { const v = e.target.dataset.v; if (v) look(v); });
+  orbit.addEventListener('start',() => { fly = null; }); orbit.addEventListener('change',() => { need = true; });
+  const back = () => { if (!undo.length) return; glide = null; S = clean(JSON.parse(undo.pop())); last = JSON.stringify(S); try { localStorage.setItem(KEY,last); } catch {} sync(); build(); follow(); };
+  $('undo').onclick = back; addEventListener('keydown',e => { if ((e.metaKey||e.ctrlKey) && !e.shiftKey && e.key === 'z' && e.target.type !== 'number') { e.preventDefault(); back(); } });
+  $('reset').onclick = () => { glide = null; S = { ...DEF }; sync(); build(); look('iso',true); keep(); say('已恢复默认。'); };
+  $('copy').onclick = async () => { try { await navigator.clipboard.writeText(`ITX 工作站机箱：宽 ${S.w} 深 ${S.d} 机身高 ${S.h} mm，孔径 ${S.hole}，底座缝隙 ${S.gap}\n${JSON.stringify(S)}`); say('参数已复制，可以直接粘贴给 Claude。'); } catch { say('浏览器没有允许复制。'); } };
+
+  /* ---------- 导出 ---------- */
+  const shot = () => new Promise(ok => { render(); const c = document.createElement('canvas'), a = gl.domElement; c.width = a.width; c.height = a.height; const x = c.getContext('2d'); x.fillStyle = getComputedStyle($('stage')).backgroundColor; x.fillRect(0,0,c.width,c.height); x.drawImage(a,0,0); c.toBlob(ok,'image/png'); });
+  const model = async () => { const { GLTFExporter } = await import('three/addons/exporters/GLTFExporter.js'), g = new Group(), c = root.clone(true), inst = []; g.name = 'itx-case';
+    c.traverse(o => { if (o.isInstancedMesh) inst.push(o); if (o.name === 'soft') o.visible = false; }); for (const o of inst) { const src = BGU.mergeVertices(o.geometry.clone().deleteAttribute('uv')), q = new T3.Matrix4(), all = []; for (let i=0;i<o.count;i++) { o.getMatrixAt(i,q); all.push(src.clone().applyMatrix4(q)); } const m = new T3.Mesh(BGU.mergeGeometries(all),o.material); m.position.copy(o.position); m.quaternion.copy(o.quaternion); m.visible = o.visible; o.parent.add(m); o.removeFromParent(); }
+    c.position.set(0,L.lift/1000,0); c.scale.setScalar(.001); g.add(c); g.updateMatrixWorld(true); return new Blob([await new GLTFExporter().parseAsync(g,{ binary:true, onlyVisible:true })],{ type:'model/gltf-binary' }); };
+  const offer = save => { for (const [id,name,make] of [['png','ITX机箱.png',shot],['glb','ITX机箱.glb',model]]) { $(id).hidden = false; $(id).onclick = async () => { say('正在生成…'); try { await save(name,await make()); say(`${name} 已生成。`); } catch { say('没有保存成功，可能是取消了。'); } }; } };
+  if (window.claude?.use) claude.use('downloads').then(d => { if (d) offer(async (name,data) => { if (name.endsWith('.glb')) { const { zipSync } = await import('three/addons/libs/fflate.module.js'); data = new Blob([zipSync({ [name]:new Uint8Array(await data.arrayBuffer()) })]); name = name.replace('.glb','-GLB.zip'); } await d.save({ filename:name, data }); }); }).catch(() => {});
+  else offer((name,b) => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href),5000); });
+
+  build(); const ro = new ResizeObserver(size); ro.observe($('stage')); size(); look('iso',true);
+  matchMedia('(prefers-color-scheme:dark)').addEventListener('change',() => { need = true; }); const mo = new MutationObserver(() => { need = true; }); mo.observe(document.documentElement,{ attributes:true, attributeFilter:['data-theme'] });
+  gl.setAnimationLoop(loop);
+  window.itx = { get state() { return S; }, set, look, model, build, root, cam, orbit, info:gl.info, get L() { return L; }, get holes() { return holes; }, draw:() => { need = true; } };
+}
+window.claude?.hot?.snapshot?.(() => S);
+if (window.claude?.hot?.ready) claude.hot.ready(start); else start(window.claude?.hot?.data);
+</script>
+</body>
+</html>
