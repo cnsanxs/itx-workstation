@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ITX 工作站机箱</title>
+<meta name="claude:search" content="一台 ITX 小机箱的 3D 模型，机身分上下两块，中间一圈凹缝：下块放 Flex 电源和半高 PCI-E 卡槽，上块放主板和散热器。四角是圆弧，左前右是一整块围板。旁边放一罐标准 330 毫升可乐比大小。显卡槽用延长线转到下面。带标注的爆炸图，只拆机箱自己的零件，可以逐个查看名称、尺寸和数量。孔洞花纹、卡槽数、尺寸和颜色都能改。黑色机身，浅灰背景，右侧是参数面板。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--panel:light-dark(#fff,#1a1918);--ink:light-dark(#181614,#f3efeb);--soft:light-dark(#66605a,#b1aaa3);--line:light-dark(#e2deda,#38342f);--fill:light-dark(#f2f0ed,#282522);--acc:#b8602c;--stage:light-dark(#d9d7d3,#8f8b86);--on:#181614}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+[data-bg=red]{--stage:light-dark(#c83a22,#8f2a18);--on:#fff}
+[data-bg=teal]{--stage:light-dark(#2f7d86,#1f5f67);--on:#fff}
+[data-bg=white]{--stage:light-dark(#fff,#e9e7e4);--on:#181614}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--panel);color:var(--ink);font:500 16px/1.5 Barlow,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;overflow:clip}
+main{height:100%;overflow:clip;display:grid;grid-template-columns:minmax(0,1fr) 340px}
+#stage{position:relative;overflow:hidden;background:var(--stage);color:var(--on)}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+header{position:absolute;z-index:2;inset:0 0 auto;padding:22px 24px;pointer-events:none}
+h1{margin:0;font-size:clamp(24px,3.2vw,38px);line-height:1.05;font-weight:700}
+#facts{margin:10px 0 0;display:flex;flex-wrap:wrap;gap:2px 20px;font-size:15px;font-variant-numeric:tabular-nums}
+#facts b{font-weight:700}
+#wait{position:absolute;inset:50% 24px auto;text-align:center;z-index:1}
+#tags span{position:absolute;left:0;top:0;z-index:1;padding:2px 8px;border-radius:4px;background:var(--on);color:var(--stage);font-size:14px;font-weight:700;white-space:nowrap;pointer-events:none;font-variant-numeric:tabular-nums}
+#views{position:absolute;z-index:2;left:16px;right:16px;bottom:16px;display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+#views button{border:0;background:color-mix(in srgb,var(--on) 13%,transparent);color:var(--on)}
+#views button:hover{background:color-mix(in srgb,var(--on) 24%,transparent)}
+form{position:relative;overflow-y:auto;overscroll-behavior:contain;padding:18px 20px 28px;display:flex;flex-direction:column;gap:20px}
+fieldset{border:0;margin:0;padding:0}
+legend{padding:0;margin-bottom:6px;font-size:18px;font-weight:700}
+button{font:inherit;font-weight:600;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button:hover{background:var(--fill)}button:disabled{opacity:.4;cursor:default}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:4px 0}
+.seg button{padding:0 6px;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.sw input[type=radio]{position:absolute;opacity:0;width:1px;height:1px}
+label:has(:focus-visible),button:focus-visible,input:focus-visible{outline:3px solid #e59a6b;outline-offset:2px}
+.row{display:grid;grid-template-columns:76px minmax(0,1fr) 62px 26px;align-items:center;gap:8px;min-height:44px}
+.row>label{font-size:15px}.row i{font-style:normal;font-size:13px;color:var(--soft)}
+.row input[type=number]{width:100%;height:36px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);font:600 16px Barlow,sans-serif;text-align:right;padding:0 6px;-moz-appearance:textfield;font-variant-numeric:tabular-nums}
+.row input::-webkit-inner-spin-button{display:none}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;margin:0;background:none;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--acc) var(--v,50%),var(--line) 0)}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--acc) var(--v,50%),var(--line) 0)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-8px;border-radius:50%;background:var(--ink);border:3px solid var(--panel);box-shadow:0 0 0 1px var(--ink)}
+input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;background:var(--ink);border:3px solid var(--panel);box-shadow:0 0 0 1px var(--ink)}
+.sw{display:flex;flex-wrap:wrap;align-items:center;gap:4px;min-height:44px}
+.sw>span{width:76px;font-size:15px}
+.sw label{width:36px;height:44px;display:grid;place-items:center;border-radius:8px;cursor:pointer}
+.sw label::before{content:"";width:28px;height:28px;border-radius:50%;background:var(--c);border:1px solid color-mix(in srgb,var(--ink) 30%,transparent)}
+.sw label:has(:checked)::before{box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--ink)}
+.pats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:2px 0 4px}
+.pats p{grid-column:1/-1;margin:4px 0 0;font-size:15px}
+.pats label{position:relative;display:grid;justify-items:center;gap:3px;padding:7px 2px 5px;border:1px solid var(--line);border-radius:8px;font-size:13px;line-height:1.3;white-space:nowrap;cursor:pointer}
+.pats label:hover{background:var(--fill)}
+.pats label:has(:checked){background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.pats input{position:absolute;opacity:0;width:1px;height:1px}
+.pats svg{width:44px;height:30px;fill:currentColor}
+.hint{margin:4px 0 0;font-size:14px;color:var(--soft)}
+#views .main{background:var(--on);color:var(--stage)}#views .main:hover{background:color-mix(in srgb,var(--on) 86%,var(--stage))}
+#marks{position:absolute;inset:0;z-index:1;pointer-events:none}
+#marks svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1;overflow:visible}
+#marks svg path{opacity:.42}#marks svg path.on{opacity:1;stroke-width:2}#marks svg circle{fill:currentColor;stroke:none}
+#marks button{position:absolute;left:0;top:0;min-height:0;height:24px;padding:0 7px 0 0;display:flex;align-items:center;gap:6px;border:0;border-radius:4px;background:var(--stage);color:inherit;font-size:14px;font-weight:600;line-height:24px;white-space:nowrap;pointer-events:auto}
+#marks button b{min-width:24px;padding:0 4px;border-radius:4px;background:var(--on);color:var(--stage);text-align:center;font-variant-numeric:tabular-nums}
+#marks button.on,#marks button:hover{background:var(--on);color:var(--stage)}
+#marks.nums button{padding:0}#marks.nums span{display:none}
+#card{position:absolute;z-index:2;left:24px;bottom:78px;width:min(340px,calc(100% - 48px));padding:16px 18px;border-radius:10px;background:var(--panel);color:var(--ink)}
+#card h2{margin:0;font-size:22px;line-height:1.25}#card h2 b{margin-right:8px;color:var(--soft);font-variant-numeric:tabular-nums}
+#card dl{margin:8px 0 12px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 14px;font-size:15px}#card dt{color:var(--soft)}#card dd{margin:0;font-variant-numeric:tabular-nums}
+#card div{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}#card button{padding:0 6px;font-size:15px}
+#bom h3{margin:12px 0 2px;font-size:15px;font-weight:600;color:var(--soft)}
+#bom button{width:100%;min-height:40px;padding:4px 8px;display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:8px;align-items:baseline;border:0;border-radius:6px;text-align:left;font-size:15px}
+#bom button b{color:var(--soft);font-variant-numeric:tabular-nums}#bom button i{font-style:normal;font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums}
+#bom button.on{background:var(--fill)}
+.ticks{display:grid;grid-template-columns:1fr 1fr}.ticks .wide{grid-column:1/-1}
+.tick{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px;cursor:pointer}
+.tick input{width:20px;height:20px;accent-color:var(--acc);margin:0}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#note{margin:0;font-size:14px;color:var(--soft);min-height:21px}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr) 296px}form{padding-inline:14px}.row{grid-template-columns:66px minmax(0,1fr) 54px 22px;gap:6px}.sw>span{width:66px}}
+@media(max-width:640px){main{grid-template-columns:minmax(0,1fr);grid-template-rows:50% minmax(0,1fr)}header{padding:14px 16px}#facts{font-size:14px;margin-top:6px;gap:0 14px}#views{bottom:8px;gap:4px}#views{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none}#views button{flex:none;padding:0 11px;font-size:14px}.boom #facts,.solo #facts,.solo #views{display:none}#card{left:10px;bottom:10px;width:calc(100% - 20px);padding:12px 14px}#card h2{font-size:19px}#card dl{margin:2px 0 8px;font-size:14px}#card dl>:nth-child(n+5){display:none}form{padding:14px 16px 28px}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+</head>
+<body>
+<main>
+<section id="stage" aria-label="机箱 3D 视图">
+  <header><h1>ITX 工作站机箱</h1><p id="facts"></p></header>
+  <p id="wait" role="status">正在载入 3D 引擎…</p>
+  <canvas id="gl"></canvas>
+  <div id="tags" aria-hidden="true"></div>
+  <div id="marks" aria-hidden="true" hidden></div>
+  <div id="card" role="status" hidden></div>
+  <div id="views"></div>
+</section>
+<form id="form" autocomplete="off"></form>
+</main>
+
+<script type="module">
+/* ---------- 参数：想改默认值、范围，改这里（单位 mm） ---------- */
+const DEF = { v:5, w:200, h:140, d:202, gap:4, rad:16, slots:2, fit:'card', can:true, ptop:'round', stop:4.5, pside:'slot', sside:4, web:1.8, upper:false, slide:0, explode:0, guts:false, parts:true, wires:true, dims:false, spin:!matchMedia('(prefers-reduced-motion:reduce)').matches, turn:false, shell:'#26272a', fan:'#2a2b2e', bg:'desk' };
+const ROWS = { slide:['上盖提起',0,100,1,'%'], explode:['爆炸程度',0,100,1,'%'], stop:['顶面孔',2.5,9,.5,'mm'], sside:['侧面孔',2.5,9,.5,'mm'], web:['孔间筋宽',1,4,.2,'mm'], w:['宽',200,230,1,'mm'], h:['高',112,195,1,'mm'], d:['深',195,250,1,'mm'], gap:['中间凹缝',2,5,.5,'mm'], rad:['圆角',4,16,1,'mm'] };
+/* 花纹：名字和按钮上的小图。要加新花纹，这里加一项，再到 tiles() 里写排法 */
+const PAT = {
+  grid:['方格',[0,1,2,3].flatMap(i => [0,1,2].map(j => `<rect x="${2+i*9.5}" y="${1.5+j*9}" width="7" height="7" rx="1.2"/>`)).join('')],
+  slot:['竖条',[0,1,2,3,4,5].map(i => `<rect x="${2+i*6.6}" y="2" width="3.4" height="24" rx="1.7"/>`).join('')],
+  round:['圆孔',[0,1,2].flatMap(j => [...Array(4-(j&1))].map((_,i) => `<circle cx="${6+i*9.4+(j&1)*4.7}" cy="${5.5+j*8.4}" r="3.7"/>`)).join('')],
+  hex:['蜂窝',[0,1,2].flatMap(j => [...Array(4-(j&1))].map((_,i) => { const x = 6+i*9.4+(j&1)*4.7, y = 5.5+j*8.4; return `<path d="M${x} ${y-4.7}l4.1 2.35v4.7l-4.1 2.35l-4.1-2.35v-4.7z"/>`; })).join('')],
+  brick:['错位长孔',[0,1,2,3].flatMap(j => [...Array(3-(j&1))].map((_,i) => `<rect x="${1.5+i*12.8+(j&1)*6.4}" y="${2.2+j*6.3}" width="10.6" height="4" rx="2"/>`)).join('')],
+  diamond:['菱形',[0,1,2,3,4].flatMap(j => [...Array(4-(j&1))].map((_,i) => { const x = 6+i*9.4+(j&1)*4.7, y = 4.6+j*4.7; return `<path d="M${x} ${y-3.7}l3.7 3.7l-3.7 3.7l-3.7-3.7z"/>`; })).join('')],
+  ball:['球形孔',[0,1].flatMap(j => [...Array(3-(j&1))].map((_,i) => { const x = 7.5+i*12.6+(j&1)*6.3, y = 8+j*11; return `<circle cx="${x}" cy="${y}" r="5.7" opacity=".35"/><circle cx="${x}" cy="${y-3}" r="2.3"/><circle cx="${x-2.8}" cy="${y+1.9}" r="2.3"/><circle cx="${x+2.8}" cy="${y+1.9}" r="2.3"/>`; })).join('')],
+};
+const FIX = {
+  pad:2, tray:3, lift:2.5, plate:3,            /* 脚垫、主板托板厚、电源离底板、板厚 */
+  board:170, standoff:6.5, pcb:1.6, cpu:7.5,   /* ITX 主板、铜柱、PCB 厚、CPU 顶面高 */
+  psu:[81.5,40.5,150], ssd:[69.85,7,100],      /* Flex 电源、2.5 寸 SSD：宽 高 深 */
+  slot:20.32, card:[64.4,167.6],               /* PCI-E 槽距、半高卡：宽、最长 */
+  cooler:67, air:3,                            /* 散热器高、散热器上方留空 */
+  pitch:1.125, thick:.52,                      /* 球形孔：孔距 = 孔径×1.125，板厚 = 孔径×0.52 */
+};
+const VIEWS = { iso:[.66,.36,1.05,'斜视'], front:[0,.12,1,'正面'], back:[.0,.1,-1,'背面'], rear:[.85,.62,-1,'后斜'], side:[1,.1,.001,'电源侧'], card:[-1,.1,.001,'卡槽侧'], top:[0,1,.001,'俯视'] };
+const TICKS = { upper:'上块侧面也打孔', parts:'显示配件', wires:'显示走线', dims:'尺寸标注', spin:'风扇转动', turn:'自动旋转', can:'旁边放一罐 330 ml 可乐', guts:'爆炸图里带上主板和电源' };
+/* 机箱零件表：分组、名称、材料、怎么装。尺寸和数量从模型里自动量 */
+const BOM = {
+  top:['上块','顶板','铝板','拧在上围板里面，两件合成一个上盖；内侧贴过滤网'],
+  ush:['上块','上围板','铝板折弯','左、前、右是一整块，前面两个圆角折弯，后端平直，整圈往上提'],
+  ru:['上块','上块后板','铝板','夹在两个上后角件之间，提走上盖时它留在机身上；内侧贴过滤网'],
+  cu:['上块','上后角件','铝，CNC','圆角和立柱做成一件，立在托板后面两角，上块后板拧在它上面，前沿的舌头给上盖导向'],
+  pu:['上块','上铜柱','黄铜','接在下铜柱上面，撑住上盖前部'],
+  std:['中间','主板铜柱','黄铜','ITX 标准四个孔位，托起主板'],
+  tray:['中间','托板','铝板','四边的缺口都通到边上。前左走细线，前右走主板电源线，左侧走延长线，右侧走 CPU 供电线，后面两个通气'],
+  lsh:['下块','下围板','铝板折弯','左、前、右是一整块，前面两个圆角折弯，拧下底面四颗螺丝就能往下脱；两侧内侧贴过滤网'],
+  cl:['下块','下后角件','铝，CNC','从里面拧在下围板的后端，跟着下围板一起脱下来'],
+  key:['下块','开关按键','铝或亚克力','方形，中间一条白灯'],
+  fio:['下块','前置接口板','买成品小板','固定在下围板前面的背后'],
+  rl:['下块','下块后板','铝板','两个窗：一个露电源，一个露半高卡槽'],
+  brk:['下块','半高挡片','钢片，标准件','插卡或装硬盘支架时拆掉它'],
+  led:['下块','挡板螺丝条','铝条，攻牙','卡、硬盘支架和挡片的螺丝都拧在它上面'],
+  rail:['下块','挡板插槽条','铝条，铣槽','挡板的尾巴插进槽里，不会晃'],
+  bar:['下块','后立条','铝条，攻牙','和挡板螺丝条一左一右，固定下块后板'],
+  rsb:['下块','延长线支架','铝板','显卡槽延长线的插座固定在它上面'],
+  stop:['下块','电源限位块','铝块','顶住电源前端，后面靠后板的窗边挡住'],
+  pl:['下块','下铜柱','黄铜','连接底板和托板'],
+  floor:['下块','底板','铝板','电源和卡槽下面都开了进风孔，内侧贴过滤网'],
+  foot:['下块','脚垫','橡胶','粘在底板下面'],
+  blk:['连接件','角连接块','铝块，攻牙','把顶板和上围板连起来'],
+  lug:['连接件','围板角片','铝，L 形','拧在下围板里面，穿过底板边上的小缺口'],
+  brg:['连接件','围板锁块','铝块，攻牙','装在底板上，螺丝从底面穿过角片拧进来'],
+  clip:['连接件','球头卡扣','买成品','上盖的四个角，往上一提就松开'],
+  scr:['连接件','M3 螺丝','钢，沉头','外面只有背面和底面看得到','M3'],
+  bscr:['连接件','挡板螺丝','PC 标准件','脱下下围板后，从左侧拧','6-32'],
+};
+
+const $ = i => document.getElementById(i), KEY = 'itx-case-v5';
+let S = { ...DEF }, undo = [], last = '';
+
+/* ---------- 面板 ---------- */
+const row = k => { const [n,a,b,s,u] = ROWS[k]; return `<div class="row"><label for="${k}" id="${k}-l">${n}</label><input type="range" id="${k}" min="${a}" max="${b}" step="${s}"><input type="number" id="${k}-n" min="${a}" max="${b}" step="${s}" aria-labelledby="${k}-l"><i>${u}</i></div>`; };
+const sw = (k,n,o) => `<div class="sw" role="radiogroup" aria-label="${n}"><span>${n}</span>${o.map(([v,c,t]) => `<label style="--c:${c}" title="${t}"><input type="radio" name="${k}" value="${v}" aria-label="${t}"></label>`).join('')}</div>`;
+const pats = (k,n) => `<div class="pats" role="radiogroup" aria-label="${n}花纹"><p>${n}</p>${Object.entries(PAT).map(([v,[t,g]]) => `<label><input type="radio" name="${k}" value="${v}"><svg viewBox="0 0 41 28" aria-hidden="true">${g}</svg>${t}</label>`).join('')}</div>`;
+const seg = (k,o) => `<div class="seg" style="grid-template-columns:repeat(${o.length},minmax(0,1fr))">${o.map(([v,n]) => `<button type="button" data-k="${k}" data-val="${v}">${n}</button>`).join('')}</div>`;
+const block = (n,...h) => `<fieldset><legend>${n}</legend>${h.join('')}</fieldset>`;
+$('form').innerHTML = `<fieldset id="bom" hidden></fieldset>` +
+  block('孔洞花纹', pats('ptop','顶面和背面'), row('stop'), pats('pside','侧面'), row('sside'), row('web'), `<label class="tick"><input type="checkbox" id="upper">${TICKS.upper}</label>`) +
+  block('上盖和拆解', `<div class="seg">${[[0,'盖上'],[50,'提起一半'],[100,'取下']].map(([v,n]) => `<button type="button" data-slide="${v}">${n}</button>`).join('')}</div>`, row('slide'), row('explode'), `<div class="ticks">${Object.entries(TICKS).filter(([k]) => k !== 'upper').map(([k,n]) => `<label class="tick${k === 'guts' || k === 'can' ? ' wide' : ''}"><input type="checkbox" id="${k}">${n}</label>`).join('')}</div>`) +
+  block('后面卡槽', seg('slots',[[2,'两槽'],[3,'三槽']]), seg('fit',[['card','半高卡＋硬盘'],['ssd','全装硬盘'],['blank','只装挡片']]), '<p class="hint" id="slotnote"></p>') +
+  block('尺寸', ...['w','h','d','rad','gap'].map(row)) +
+  block('外观',
+    sw('shell','铝板',[['#26272a','#26272a','黑色'],['#5c5e63','#5c5e63','深空灰'],['#bec0c4','#bec0c4','银色'],['#c2ab8e','#c2ab8e','香槟色']]),
+    sw('fan','风扇',[['#d9622b','#d9622b','橙'],['#2a2b2e','#2a2b2e','黑'],['#e6e4df','#e6e4df','白'],['#8a6a4c','#8a6a4c','棕']]),
+    sw('bg','背景',[['desk','#d9d7d3','浅灰'],['white','#fff','白'],['red','#c83a22','朱红'],['teal','#2f7d86','青']])) +
+  `<div class="acts"><button type="button" id="undo">撤销</button><button type="button" id="reset">恢复默认</button><button type="button" id="copy">复制参数</button><button type="button" id="png" hidden>保存图片</button><button type="button" id="glb" hidden style="grid-column:1/-1">导出 GLB 模型</button></div><p id="note" role="status"></p>`;
+$('views').innerHTML = `<button type="button" class="main" id="boom">爆炸图</button>` + Object.entries(VIEWS).map(([k,v]) => `<button type="button" data-v="${k}">${v[3]}</button>`).join('');
+
+function sync() {
+  for (const k in ROWS) { const [,a,b] = ROWS[k], e = $(k), n = $(k+'-n'); S[k] = Math.min(b,Math.max(a,+S[k]||0)); e.value = S[k]; if (document.activeElement !== n) n.value = +S[k].toFixed(1); e.style.setProperty('--v',(S[k]-a)/(b-a)*100+'%'); }
+  for (const k of ['shell','fan','bg','ptop','pside']) for (const e of document.getElementsByName(k)) e.checked = e.value === S[k];
+  for (const k in TICKS) $(k).checked = S[k];
+  document.querySelectorAll('[data-k]').forEach(b => b.setAttribute('aria-pressed', b.dataset.val === String(S[b.dataset.k])));
+  $('bom').hidden = S.explode <= 60; $('boom').textContent = S.explode > 50 ? '合起来' : '爆炸图';
+  document.querySelectorAll('[data-slide]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.slide === S.slide));
+  $('undo').disabled = !undo.length; $('stage').dataset.bg = S.bg;
+}
+const say = t => { $('note').textContent = t; };
+function keep() { const j = JSON.stringify(S); if (j !== last) { if (last) undo.push(last); if (undo.length > 80) undo.shift(); last = j; } try { localStorage.setItem(KEY,j); } catch {} $('undo').disabled = !undo.length; }
+const clean = o => { const b = { ...DEF }; if (o?.v === 3) o = Object.fromEntries(['ptop','stop','pside','sside','web','upper','shell','fan','bg','gap'].map(k => [k,o[k]])); /* 旧版只留花纹和颜色 */
+  else if (o?.v === 4) { o = { ...o, v:5 }; delete o.ptop; } /* v5 起顶面默认圆孔 */
+  else if (o?.v !== DEF.v) return b; for (const k in b) if (typeof o?.[k] === typeof b[k]) b[k] = o[k]; for (const k of ['ptop','pside']) if (!PAT[b[k]]) b[k] = DEF[k]; if (![2,3].includes(b.slots)) b.slots = 2; if (!['card','ssd','blank'].includes(b.fit)) b.fit = 'card'; for (const k of ['shell','fan']) if (!/^#[0-9a-f]{6}$/i.test(b[k])) b[k] = DEF[k]; return b; };
+
+/* ---------- 3D ---------- */
+async function start(saved) {
+  try { S = clean(saved || JSON.parse(localStorage.getItem(KEY) || localStorage.getItem('itx-case-v4') || localStorage.getItem('itx-case-v3'))); } catch { S = { ...DEF }; }
+  sync(); last = JSON.stringify(S);
+  let T3, OrbitControls, RoomEnvironment, RoundedBoxGeometry, BGU, n = 0;
+  const get = u => import(u).then(m => { $('wait').textContent = `正在载入 3D 引擎… ${++n}/5`; return m; });
+  try { [T3,{ OrbitControls },{ RoomEnvironment },{ RoundedBoxGeometry },BGU] = await Promise.all([get('three'),get('three/addons/controls/OrbitControls.js'),get('three/addons/environments/RoomEnvironment.js'),get('three/addons/geometries/RoundedBoxGeometry.js'),get('three/addons/utils/BufferGeometryUtils.js')]); }
+  catch { $('wait').textContent = '3D 引擎没有载入成功，请检查网络后刷新页面。'; return; }
+  let gl;
+  try { gl = new T3.WebGLRenderer({ canvas:$('gl'), antialias:true, alpha:true }); }
+  catch { $('wait').textContent = '这个浏览器没有开启 WebGL，无法显示 3D 模型。'; return; }
+  $('wait').remove();
+
+  const { PI, min, max, round, floor, ceil, sqrt, abs, sin, cos } = Math, Group = T3.Group, V = (...a) => new T3.Vector3(...a);
+  gl.toneMapping = T3.ACESFilmicToneMapping; gl.toneMappingExposure = 1;
+  gl.shadowMap.enabled = true; gl.shadowMap.type = T3.PCFSoftShadowMap; gl.shadowMap.autoUpdate = false;
+  const scene = new T3.Scene(), cam = new T3.PerspectiveCamera(26,1,.06,300), orbit = new OrbitControls(cam,gl.domElement);
+  orbit.enableDamping = true; orbit.dampingFactor = .09; orbit.maxPolarAngle = PI*.53; orbit.autoRotateSpeed = 1.1; orbit.minDistance = .12;
+  scene.environment = new T3.PMREMGenerator(gl).fromScene(new RoomEnvironment(),.03).texture; scene.environmentIntensity = .9;
+  const sun = new T3.DirectionalLight('#fff',2.5); sun.castShadow = true; sun.shadow.mapSize.set(4096,4096); sun.shadow.normalBias = .008; sun.shadow.bias = -.0003; sun.shadow.radius = 4;
+  const rim = new T3.DirectionalLight('#fff',1.5); rim.castShadow = true; rim.shadow.mapSize.set(2048,2048); rim.shadow.normalBias = .008; rim.shadow.bias = -.0004; scene.add(sun,sun.target,rim,rim.target);
+  const ground = new T3.Mesh(new T3.PlaneGeometry(300,300),new T3.ShadowMaterial({ opacity:.13 })); ground.rotation.x = -PI/2; ground.receiveShadow = true; scene.add(ground);
+  const root = new Group(); root.scale.setScalar(.01); scene.add(root);
+  const dims = new Group(); dims.scale.setScalar(.01); scene.add(dims);
+
+  const std = (color,metalness,roughness,o) => new T3.MeshStandardMaterial({ color, metalness, roughness, ...o });
+  const M = {
+    alu:std('#bec0c4',.86,.4), aluIn:std('#bec0c4',.86,.45), cell:std('#bec0c4',.86,.4,{ vertexColors:true }), cellIn:std('#bec0c4',.86,.45,{ vertexColors:true }), sink:std('#c9cbce',.8,.35), steelIn:std('#a7aaae',.85,.36), brass:std('#cda349',.95,.32), steel:std('#a7aaae',.85,.36), zinc:std('#8b8e93',.7,.45), io:std('#cfd1d3',.75,.34),
+    pcb:std('#1a1d21',.25,.55), black:std('#0f1012',.2,.55), dark:std('#2b2d31',.35,.5), hole:std('#050506',0,.9), fin:std('#c98a5e',.95,.3), pipe:std('#c67a4a',.95,.24),
+    silver:std('#d6d8da',.8,.3), gold:std('#cda349',.95,.32), blue:std('#2a62c9',.1,.5), red:std('#a8342c',.1,.5), green:std('#5fae54',.1,.5), pink:std('#d9647c',.1,.5), sky:std('#4f9fd6',.1,.5),
+    ram:std('#dfe0e0',.55,.38), label:std('#e8e5dc',0,.7), ssd:std('#3c4046',.7,.38), blade:std('#d9622b',.05,.5,{ side:T3.DoubleSide }), rubber:std('#111',0,.95), led:new T3.MeshBasicMaterial({ color:'#fff' }), key:std('#141517',.35,.32),
+    wY:std('#d6a01f',0,.6), wR:std('#a93228',0,.6), wO:std('#cf6a21',0,.6), wK:std('#19191b',0,.6), wB:std('#2a4f94',0,.6), line:new T3.LineBasicMaterial({ color:'#fff' }), hit:new T3.LineBasicMaterial({ color:'#e0702f', depthTest:false, transparent:true }), cable:std('#2c2d30',0,.55), scr:std('#55575b',.7,.4,{ vertexColors:true }),
+  };
+  /* 罩子盖着时，里面的零件要暗下来 */
+  /* 过滤网：1 mm 一格的黑色平纹金属网，画成 4×4 格的贴图 */
+  M.net = (() => { const n = 4, c = 64, cv = document.createElement('canvas'), x = cv.getContext('2d'); cv.width = cv.height = n*c; x.fillStyle = '#040405'; x.fillRect(0,0,n*c,n*c); const k = c*.44, wire = (px,py,w,h,up) => { const g = up ? x.createLinearGradient(px,0,px+w,0) : x.createLinearGradient(0,py,0,py+h); g.addColorStop(0,'#101113'); g.addColorStop(.45,'#4a4c50'); g.addColorStop(1,'#0d0e0f'); x.fillStyle = g; x.fillRect(px,py,w,h); };
+    for (let i=0;i<n;i++) wire(i*c+(c-k)/2,0,k,n*c,true); for (let j=0;j<n;j++) for (let i=0;i<n;i++) wire(i*c+((i+j)&1 ? 0 : (c-k)/2+k),j*c+(c-k)/2,(i+j)&1 ? c : (c-k)/2,k,false); for (let j=0;j<n;j++) for (let i=0;i<n;i++) if (!((i+j)&1)) wire(i*c,j*c+(c-k)/2,(c-k)/2,k,false);
+    const t = new T3.CanvasTexture(cv); t.colorSpace = T3.SRGBColorSpace; t.wrapS = t.wrapT = T3.RepeatWrapping; t.repeat.set(1/n,1/n); t.anisotropy = 8; return std('#ffffff',.35,.6,{ map:t }); })(); M.net.envMap = scene.environment; M.net.envMapIntensity = .4;
+  const INSIDE = ['steelIn','brass','aluIn','cellIn','sink','zinc','pcb','black','dark','fin','pipe','ram','label','ssd','blade','wY','wR','wO','wK','wB'].map(k => M[k]); for (const m of INSIDE) m.envMap = scene.environment;
+
+  /* ---------- 几何工具 ---------- */
+  let parts = [], rotors = [], hot = [], cables = null, holes = 0, L = {};
+  const mesh = (g,m,p,x=0,y=0,z=0) => { const o = new T3.Mesh(g,m); o.position.set(x,y,z); o.castShadow = o.receiveShadow = true; p?.add(o); return o; };
+  const box = (p,m,w,h,d,x=0,y=0,z=0,r=.6) => mesh(new RoundedBoxGeometry(w,h,d,2,min(r,w/2.01,h/2.01,d/2.01)),m,p,x,y,z);
+  const cyl = (p,m,r,l,x=0,y=0,z=0,ax='y',r2=r,n=28) => { const o = mesh(new T3.CylinderGeometry(r2,r,l,n),m,p,x,y,z); if (ax==='z') o.rotation.x = PI/2; if (ax==='x') o.rotation.z = PI/2; return o; };
+  const rr = (P,w,h,r=0,x=0,y=0) => { const a = x-w/2, b = y-h/2, R = (Array.isArray(r)?r:[r,r,r,r]).map(v => { v = min(v,w/2-.01,h/2-.01); return v < .4 ? 0 : v; });
+    P.moveTo(a+R[0],b); P.lineTo(a+w-R[1],b); if (R[1]) P.absarc(a+w-R[1],b+R[1],R[1],-PI/2,0); P.lineTo(a+w,b+h-R[2]); if (R[2]) P.absarc(a+w-R[2],b+h-R[2],R[2],0,PI/2); P.lineTo(a+R[3],b+h); if (R[3]) P.absarc(a+R[3],b+h-R[3],R[3],PI/2,PI); if (R[0]) { P.lineTo(a,b+R[0]); P.absarc(a+R[0],b+R[0],R[0],PI,PI*1.5); } else P.closePath(); return P; };
+  const rect = (w,h,x=0,y=0,r=0) => rr(new T3.Path(),w,h,r,x,y), circ = (r,x=0,y=0) => new T3.Path().absarc(x,y,r,0,PI*2);
+  /* 一块板：外表面在 z=0，厚度朝里 */
+  const plate = (w,h,t,r=0,cut=[],b=min(.35,t*.22)) => { const s = rr(new T3.Shape(),w,h,r); s.holes.push(...cut); const g = new T3.ExtrudeGeometry(s,{ depth:t-2*b, bevelThickness:b, bevelSize:b, bevelOffset:-b, bevelSegments:1, curveSegments:10 }); g.translate(0,0,b-t); return BGU.toCreasedNormals(g,.3); };
+  const many = (p,g,m,pts) => { if (!pts.length) return; const o = new T3.InstancedMesh(g,m,pts.length), q = new T3.Matrix4(); pts.forEach((v,i) => o.setMatrixAt(i,q.makeTranslation(v[0],v[1],v[2]||0))); o.castShadow = o.receiveShadow = true; p.add(o); return o; };
+  const face = (p,k,x=0,y=0,z=0) => { const g = new Group(); g.position.set(x,y,z); if (k==='back') g.rotation.y = PI; if (k==='left') g.rotation.y = -PI/2; if (k==='right') g.rotation.y = PI/2; if (k==='top') g.rotation.x = -PI/2; if (k==='bottom') g.rotation.x = PI/2; p.add(g); return g; };
+  /* 双层球形孔：外面一层半球孔，里面一层错开半格，两层相交处自然打通成三个小孔 */
+  const flat = a => { const o = []; for (const p of a) if (!o.length || abs(p.x-o.at(-1).x)+abs(p.y-o.at(-1).y) > 1e-3) o.push(p); if (abs(o[0].x-o.at(-1).x)+abs(o[0].y-o.at(-1).y) < 1e-3) o.pop(); return o; };
+  const outl = (c,e=0) => flat(rr(new T3.Path(),c.w+2*e,c.h+2*e,(c.r||0)+(c.r?e:0),c.x||0,c.y||0).getPoints(7));
+  const cells = new Map();
+  function cell(D,t,mask) {
+    const id = D+'/'+mask; if (cells.has(id)) return cells.get(id);
+    const R = D/2, P = D*FIX.pitch, c = .18, off = P/sqrt(3), cc = sqrt(off*off+t*t), al = Math.acos(cc/2/R), ps = Math.atan2(off,t), q0 = Math.tan(Math.acos(c/R)/2), a1 = Math.tan((ps-al)/2), a2 = Math.tan((ps+al)/2), C = (a1+a2)/2, r = (a2-a1)/2, pos = [], nor = [], col = [];
+    const tri = (...v) => { const [a,b,e] = v, u = b.p.clone().sub(a.p).cross(e.p.clone().sub(a.p)); if (u.lengthSq() < 1e-12) return; if (u.dot(a.n) < 0) v.reverse(); for (const k of v) { pos.push(k.p.x,k.p.y,k.p.z); nor.push(k.n.x,k.n.y,k.n.z); col.push(k.c,k.c,k.c); } };
+    const quad = (a,b,e,f) => { tri(a,b,e); tri(a,e,f); };
+    /* 板面到孔边，再加一圈小倒角 */
+    const N = 36, rc = sqrt(R*R-c*c), up = V(0,0,1), ring = [...Array(N+1)].map((_,i) => { const a = PI/2+i*2*PI/N, k = P/2/cos(((i*2*PI/N)%(PI/3))-PI/6), u = V(cos(a),sin(a),0), n = V(-cos(a),-sin(a),1).normalize(); return [{ p:u.clone().multiplyScalar(k), n:up, c:1 },{ p:u.clone().multiplyScalar(R+c), n:up, c:1 },{ p:u.clone().multiplyScalar(R+c), n, c:1 },{ p:u.clone().multiplyScalar(rc).setZ(-c), n, c:1 }]; });
+    for (let i=0;i<N;i++) { quad(ring[i][0],ring[i][1],ring[i+1][1],ring[i+1][0]); quad(ring[i][2],ring[i][3],ring[i+1][3],ring[i+1][2]); }
+    /* 球面：在球极投影里，三个开口还是正圆，所以能分成三个规整的扇区 */
+    const ball = (x,y) => { const q = x*x+y*y, p = V(2*x/(1+q),2*y/(1+q),(q-1)/(1+q)); return { p:p.clone().multiplyScalar(R), n:p.clone().negate(), c:1-.5*(-p.z)**1.3 }; };
+    const be = Math.atan2(q0*sin(PI/3),q0*.5-C), ang = []; for (let i=0;i<=10;i++) ang.push(-be+2*be*i/10); for (let i=1;i<=10;i++) ang.push(be+(2*PI-2*be)*i/10);
+    const reach = a => { const x = cos(a), y = sin(a); let m = -C*x+sqrt(max(0,q0*q0-C*C*y*y)); for (const q of [1,-1]) { const e = .5*y/(q*sin(PI/3))-x, u = C/e; if (e > 1e-9 && u*y*q > -1e-9) m = min(m,u); } return m; };
+    for (let k=0;k<3;k++) { const f = PI/2+k*2*PI/3, at = (a,m) => { const x = C+cos(a)*m, y = sin(a)*m; return ball(x*cos(f)-y*sin(f),x*sin(f)+y*cos(f)); }, K = 3;
+      for (let i=0;i<ang.length-1;i++) { const [a,b] = [ang[i],ang[i+1]], ma = reach(a), mb = reach(b); for (let j=0;j<K;j++) quad(at(a,r+(ma-r)*j/K),at(a,r+(ma-r)*(j+1)/K),at(b,r+(mb-r)*(j+1)/K),at(b,r+(mb-r)*j/K)); if (!(mask>>k&1)) for (let j=0;j<3;j++) quad(at(a,r*j/3),at(a,r*(j+1)/3),at(b,r*(j+1)/3),at(b,r*j/3)); } }
+    const g = new T3.BufferGeometry(); g.setAttribute('position',new T3.Float32BufferAttribute(pos,3)); g.setAttribute('normal',new T3.Float32BufferAttribute(nor,3)); g.setAttribute('color',new T3.Float32BufferAttribute(col,3)); const o = BGU.mergeVertices(g,1e-4); cells.set(id,o); return o;
+  }
+  /* 一片格子的外轮廓：相邻格子共用的边抵消，剩下的连成圈。坐标用格点序号比对，不靠四舍五入 */
+  function comb(pts,q) { if (!pts.length) return []; const [ox,oy] = pts[0], e = new Map(), key = v => round((v.x-ox)/q.ux)+','+round((v.y-oy)/q.uy), m = q.poly.length; for (const [x,y] of pts) { const c = q.poly.map(([u,v]) => ({ x:x+u, y:y+v })); for (let i=0;i<m;i++) { const a = c[i], b = c[(i+1)%m], k = key(b)+'|'+key(a); if (e.has(k)) e.delete(k); else e.set(key(a)+'|'+key(b),[a,b]); } }
+    const next = new Map([...e.values()].map(([a,b]) => [key(a),[a,b]])), out = []; while (next.size) { let [k,[a,b]] = next.entries().next().value; const l = []; while (next.has(k)) { [a,b] = next.get(k); next.delete(k); l.push(new T3.Vector2(a.x,a.y)); k = key(b); } out.push(l); } return out; }
+  const wall = (rings,flip,skip) => { const p = [], n = rings[0].l.length; for (let k=0;k<rings.length-1;k++) { const u = rings[k], d = rings[k+1]; for (let i=0;i<n;i++) { if (skip?.includes(i)) continue; const j = (i+1)%n, a = [u.l[i].x,u.l[i].y,u.z], b = [d.l[i].x,d.l[i].y,d.z], c = [d.l[j].x,d.l[j].y,d.z], e = [u.l[j].x,u.l[j].y,u.z]; p.push(...(flip ? [...a,...c,...b,...a,...e,...c] : [...a,...b,...c,...a,...c,...e])); } } const g = new T3.BufferGeometry(); g.setAttribute('position',new T3.Float32BufferAttribute(p,3)); return BGU.toCreasedNormals(g,.5); };
+  const ngon = (n,R,a0=PI/2) => [...Array(n)].map((_,i) => [cos(a0+i*2*PI/n)*R,sin(a0+i*2*PI/n)*R]), v2 = a => a.map(([x,y]) => new T3.Vector2(x,y));
+  /* 花纹排法：返回每个格子的中心、格子外形 poly、孔形 hole(外扩) 和孔面积 */
+  function tiles(kind,size,g,f,t) {
+    const A = [], x0 = f.x||0, y0 = f.y||0;
+    const lay = (dx,dy,hx,hy,odd) => { const nr = floor((f.h-hy)/dy+1e-6)+1, nc = floor((f.w-hx)/dx+1e-6)+1; if (nr < 1 || nc < 2) return 0; for (let j=0;j<nr;j++) { const n = nc-(odd && j&1 ? 1 : 0); for (let i=0;i<n;i++) A.push([x0+(i-(n-1)/2)*dx,y0+((nr-1)/2-j)*dy]); } return nr; };
+    if (kind === 'diamond') { const a = (size+g)/Math.SQRT2, k = size*Math.SQRT2; if (floor((f.h-k)/a+1e-6)+1 < 2) kind = 'grid'; else { lay(2*a,a,k,k,true); return { A, poly:ngon(4,a), ux:a, uy:a, hole:e => v2(ngon(4,(size/2+e)*Math.SQRT2)), area:size*size }; } }
+    if (kind === 'grid') { const p = size+g, c = { w:size, h:size, r:size*.16 }; lay(p,p,size,size); return { A, poly:ngon(4,p/Math.SQRT2,PI/4), ux:p/2, uy:p/2, hole:e => outl(c,e), area:size*size }; }
+    if (kind === 'slot') { const p = size+2*g, nr = max(1,round(f.h/46)), q = (f.h+2*g)/nr, c = { w:size, h:q-2*g, r:min(size,q-2*g)/2-.02 }; lay(p,q,size,q-2*g); return { A, poly:[[p/2,q/2],[-p/2,q/2],[-p/2,-q/2],[p/2,-q/2]], ux:p/2, uy:q/2, hole:e => outl(c,e), area:c.w*c.h-c.r*c.r*(4-PI) }; }
+    if (kind === 'brick') { const l = size*2.9, p = l+g, q = size+g, c = { w:l, h:size, r:size/2-.02 }; lay(p,q,l,size,true); return { A, poly:[[p/2,q/2],[0,q/2],[-p/2,q/2],[-p/2,-q/2],[0,-q/2],[p/2,-q/2]], ux:p/2, uy:q/2, hole:e => outl(c,e), area:l*size-size*size*.215 }; }
+    if (kind === 'ball') { size = t/FIX.thick; g = size*(FIX.pitch-1); }
+    const p = size+g, off = p/sqrt(3); lay(p,p*sqrt(3)/2,size,size,true); const o = { A, poly:ngon(6,off), ux:p/2, uy:off/2 };
+    if (kind === 'ball') { const R = size/2, cc = sqrt(off*off+t*t); return { ...o, ball:size, off, p, area:3*PI*(R*R-cc*cc/4)*t/cc }; }
+    return kind === 'hex' ? { ...o, hole:e => v2(ngon(6,(size/2+e)*2/sqrt(3))), area:size*size*.866 } : { ...o, hole:e => v2(ngon(30,size/2+e)), area:PI*size*size/4 };
+  }
+  /* 单个格子：板面、孔边小倒角、孔壁（越深越暗） */
+  function tile(id,q,t) {
+    if (cells.has(id)) return cells.get(id); const c = .16, tint = (g,f) => { const p = g.attributes.position, a = new Float32Array(p.count*3); for (let i=0;i<p.count;i++) a.fill(f(p.getZ(i)),i*3,i*3+3); g.setAttribute('color',new T3.BufferAttribute(a,3)); return g; };
+    const sheet = () => { const s = new T3.Shape(v2(q.poly)); s.holes.push(new T3.Path(q.hole(c))); return new T3.ShapeGeometry(s).deleteAttribute('uv').toNonIndexed(); };
+    const wl = wall([{ l:q.hole(c), z:0 },{ l:q.hole(0), z:-c },{ l:q.hole(0), z:c-t },{ l:q.hole(c), z:-t }],true); const g = BGU.mergeGeometries([tint(sheet(),() => 1),tint(wl,z => z > -.01 ? 1 : z > -c-.01 ? .8 : .22)]); cells.set(id,g); cells.set(id+'b',tint(sheet(),() => .9)); return g;
+  }
+  /* 一块 CNC 平板：外表面 z=0，cut 是直通的开孔，field 是打花纹的区域 */
+  function pan(p,w,h,t,{ r=1.2, cut=[], field, m=M.alu, mi=M.aluIn, pts, flush }={}) {
+    r = max(r,.8); const b = .3, q = field && field.h > 0 ? tiles(field.kind,field.size,S.web,field,t) : null, A = q ? q.A : [], B = new Map();
+    if (q?.ball) for (const [x,y] of A) [[0,q.off],[-q.p/2,-q.off/2],[q.p/2,-q.off/2]].forEach(([u,v],k) => { const X = x+u, Y = y+v, id = round((X-A[0][0])/q.ux)+','+round((Y-A[0][1])/q.uy), o = B.get(id) || [X,Y,0]; o[2] |= 1<<[0,2,1][k]; B.set(id,o); });
+    const ol = e => pts ? inset(pts,e) : flush ? v2([[-w/2,-h/2-e],[w/2,-h/2-e],[w/2,h/2+e],[-w/2,h/2+e]]) : outl({ w, h, r },e), face0 = (holes,z,back) => { const s = new T3.Shape(ol(-b)); for (const l of holes) s.holes.push(new T3.Path(l)); const g = new T3.ShapeGeometry(s); if (back) { const i = g.index.array; for (let k=0;k<i.length;k+=3) [i[k],i[k+1]] = [i[k+1],i[k]]; const n = g.attributes.normal; for (let k=0;k<n.count;k++) n.setZ(k,-1); } return mesh(g,back?mi:m,p,0,0,z); };
+    const cuts = cut.map(c => outl(c,c.r?b:0)), rim0 = q ? comb(A,q) : []; face0([...cuts,...rim0],0); face0([...cuts,...(q?.ball ? comb([...B.values()],q) : rim0)],-t,true);
+    mesh(wall([{ l:ol(-b), z:0 },{ l:ol(0), z:-b },{ l:ol(0), z:b-t },{ l:ol(-b), z:-t }],false,flush === true ? [1,3] : flush),m,p); for (const c of cut) mesh(wall([{ l:outl(c,c.r?b:0), z:0 },{ l:outl(c), z:-b },{ l:outl(c), z:b-t },{ l:outl(c,c.r?b:0), z:-t }],true),m,p);
+    if (!A.length) return 0;
+    if (q.ball) { many(p,cell(q.ball,t,7),M.cell,A); const by = {}; for (const o of B.values()) (by[o[2]] ||= []).push([o[0],o[1]]); for (const k in by) { const g = new Group(); g.rotation.x = PI; g.position.z = -t; p.add(g); many(g,cell(q.ball,t,+k),M.cellIn,by[k].map(([x,y]) => [x,-y])); } }
+    else { const id = [field.kind,field.size,S.web,t,q.uy.toFixed(3)].join('/'); many(p,tile(id,q,t),M.cell,A); const g = new Group(); g.rotation.x = PI; g.position.z = -t; p.add(g); many(g,cells.get(id+'b'),M.cellIn,A.map(([x,y]) => [x,-y])); }
+    holes += A.length; return A.length*q.area;
+  }
+  /* 带圆角的多边形：顶点按逆时针 [x,y,圆角]，inset 把它整体往外或往里挪一点 */
+  const poly = a => a.flatMap(([x,y,r=0],i) => { const P = a[(i+a.length-1)%a.length], N = a[(i+1)%a.length], v = V(x,y,0), p = V(P[0]-x,P[1]-y,0).normalize(), n = V(N[0]-x,N[1]-y,0).normalize(), th = Math.acos(min(1,max(-1,p.dot(n)))); if (r < .05 || th > 3.1) return [new T3.Vector2(x,y)];
+    const l = r/Math.tan(th/2), c = v.clone().addScaledVector(p.clone().add(n).normalize(),r/sin(th/2)), s = v.clone().addScaledVector(p,l).sub(c), e = v.clone().addScaledVector(n,l).sub(c), a0 = Math.atan2(s.y,s.x); let da = Math.atan2(e.y,e.x)-a0; da -= round(da/(2*PI))*2*PI; const k = r > 5 ? 14 : 5; return [...Array(k+1)].map((_,j) => new T3.Vector2(c.x+cos(a0+da*j/k)*r,c.y+sin(a0+da*j/k)*r)); });
+  const inset = (a,e) => e ? a.map((v,i) => { const p = a[(i+a.length-1)%a.length], n = a[(i+1)%a.length], u = new T3.Vector2(v.y-p.y,p.x-v.x).normalize(), w = new T3.Vector2(n.y-v.y,v.x-n.x).normalize(), k = e/(1+u.dot(w)); return new T3.Vector2(v.x+(u.x+w.x)*k,v.y+(u.y+w.y)*k); }) : a;
+  /* 围板的圆弧转角：外半径 R、板厚 t、高 H，从角度 a0 转 90° */
+  function bend(p,R,t,H,x,y,z,a0,m,mi) {
+    const b = min(.3,t*.22), h = H/2, q = Math.SQRT1_2, N = 16, prof = [[R,-h+b],[R,h-b],[R-b,h],[R-t+b,h],[R-t,h-b],[R-t,-h+b],[R-t+b,-h],[R-b,-h]], nn = [[1,0],[q,q],[0,1],[-q,q],[-1,0],[-q,-q],[0,-1],[q,-q]];
+    const make = es => { const pos = [], nor = [], at = (e,i) => [cos(a0+i*PI/2/N)*e[0],e[1],sin(a0+i*PI/2/N)*e[0]]; for (const e of es) for (let i=0;i<N;i++) { const A = prof[e], B = prof[(e+1)%8], c = [[A,i],[B,i],[B,i+1],[A,i+1]]; for (const k of [0,1,2,0,2,3]) { pos.push(...at(c[k][0],c[k][1])); nor.push(...at(nn[e],c[k][1])); } } const g = new T3.BufferGeometry(); g.setAttribute('position',new T3.Float32BufferAttribute(pos,3)); g.setAttribute('normal',new T3.Float32BufferAttribute(nor,3)); return g; };
+    mesh(make([0,1,2,3,5,6,7]),m,p,x,y,z); mesh(make([4]),mi,p,x,y,z);
+  }
+  /* 围板：左、前、右一整块，前面两个圆角折弯，后端平直，接单独的后角件 */
+  function ushell(p,y0,y1,{ cut, field, mesh:web }) {
+    const { w,d } = S, { T,R,zc } = L, H = y1-y0, y = (y0+y1)/2, X = w/2-R, Z = d/2-R, e = zc+.2, zm = (Z+e)/2; pan(face(p,'front',0,y,d/2),2*X,H,T,{ flush:true, cut });
+    for (const s of [-1,1]) { const f = face(p,s<0?'left':'right',s*w/2,y,zm); if (web) net(f,web.map(([z,v,q]) => [s*(zm-z),v-y,q||0]),T); pan(f,Z-e,H,T,{ flush:s<0?[1]:[3], field:field && { ...field, x:s*zm } }); bend(p,R,T,H,s*X,y,Z,s<0?PI/2:0,M.alu,M.aluIn); }
+  }
+  /* 后角件：按右边画（x, z），s = -1 时镜像。prism 是竖直拉伸，b 是上下边的小倒角 */
+  function prism(p,m,pts,y0,y1,s,b=0) {
+    const a = poly(pts.map(([x,z,q]) => [s*x,-z,q||0])).filter((v,i,l) => v.distanceTo(l[(i+l.length-1)%l.length]) > .01), o = mesh(BGU.toCreasedNormals(new T3.ExtrudeGeometry(new T3.Shape(a),{ depth:y1-y0-2*b, bevelEnabled:b > 0, bevelThickness:b, bevelSize:b, bevelOffset:-b, bevelSegments:1 }),.4),m,p,0,y0+b,0); o.rotation.x = -PI/2;
+  }
+  /* 一块方料，朝外的角是半径 q 的圆弧；圆弧比料宽时在 x0 处截断 */
+  const nook = (x0,z1,x1,zb,q) => { const c = x1-q, e = c < x0 ? Math.acos((x0-c)/q) : PI/2; return [[x0,z1],[x1,z1],...[...Array(17)].map((_,i) => [c+cos(e*i/16)*q,zb+q-sin(e*i/16)*q]),...(c > x0+.05 ? [[x0,zb]] : [])]; };
+  const skin = (p,y0,y1,s) => { const { w,d } = S, { T,R,iw,re,zc } = L; prism(p,M.alu,[[w/2,zc],[w/2,-d/2,R],[re,-d/2],[re,-d/2+T],[iw,-d/2+T,R-T],[iw,zc]],y0,y1,s,.3); };
+  const row2 = (n,pitch,w,h,x=0,y=0) => [...Array(n)].map((_,i) => ({ w, h, r:min(w,h)/2-.02, x:x+(i-(n-1)/2)*pitch, y }));
+  const slots = (nx,ny,px,py,w,h,x=0,y=0) => { const a = []; for (let i=0;i<nx;i++) for (let j=0;j<ny;j++) a.push(rect(w,h,x+(i-(nx-1)/2)*px,y+(j-(ny-1)/2)*py,min(w,h)/2-.02)); return a; };
+  const screw = (p,k,x,y,z,r=2.7,m=M.zinc) => { const g = face(p,k,x,y,z); cyl(g,m,r,1.3,0,0,.6,'z',r*.86,20); cyl(g,M.hole,r*.42,.5,0,0,1.15,'z',r*.42,6); return g; };
+  const tube = (p,m,r,pts,seg=40) => mesh(new T3.TubeGeometry(new T3.CatmullRomCurve3(pts.map(a => V(...a)),false,'centripetal'),seg,r,7),m,p);
+  /* 爆炸图里的一件：id 对应零件表，to 是炸开后的位移；没有 id 的是主板、电源这些配件 */
+  const part = (id,to,o={}) => { const g = new Group(); g.userData = { id, to:V(...to), hood:!!o.hood, up:!!o.up }; root.add(g); parts.push(g); return g; };
+
+  /* 风扇：朝 +z，按 92mm 画 */
+  const FAN = (() => { const s = rr(new T3.Shape(),92,92,7); s.holes.push(circ(43.5)); for (const x of [-1,1]) for (const y of [-1,1]) s.holes.push(circ(2.2,x*41.2,y*41.2));
+    const frame = BGU.toCreasedNormals(new T3.ExtrudeGeometry(s,{ depth:13, bevelThickness:1, bevelSize:1, bevelOffset:-1, bevelSegments:2, curveSegments:28 }).translate(0,0,-6.5),.3), bl = [];
+    for (let i=0;i<9;i++) { const g = new T3.PlaneGeometry(1,1,10,10), a = g.attributes.position; for (let k=0;k<a.count;k++) { const u = a.getX(k), v = a.getY(k)+.5, R = 14+v*28, th = u*(.6-.04*v)+v*v*.62+i*PI*2/9; a.setXYZ(k,cos(th)*R,sin(th)*R,u*(10-3*v)+sin(u*PI)*1.4); } g.computeVertexNormals(); bl.push(g); }
+    return { frame, blades:BGU.mergeGeometries(bl), hub:BGU.toCreasedNormals(new T3.CylinderGeometry(14,15,11,40).rotateX(PI/2),.5), cap:new T3.CylinderGeometry(10.5,10.5,.6,40).rotateX(PI/2), ring:new T3.TorusGeometry(10.8,.45,8,48), strut:new T3.BoxGeometry(88,3,2) }; })();
+  function fan(p,size,x,y,z,ax='z') { const g = new Group(), ro = new Group(), k = size/92; g.position.set(x,y,z); g.scale.set(k,k,size < 60 ? .8 : 1); if (ax==='y') g.rotation.x = -PI/2; mesh(FAN.frame,M.dark,g); mesh(FAN.blades,M.blade,ro); mesh(FAN.hub,M.dark,ro); mesh(FAN.cap,M.silver,ro,0,0,5.7); mesh(FAN.ring,M.blade,ro,0,0,5.8); for (const a of [0,PI/2]) mesh(FAN.strut,M.dark,g,0,0,-6).rotation.z = a+PI/4; g.add(ro); rotors.push(ro); p.add(g); return g; }
+
+  /* ---------- 尺寸推算 ---------- */
+  const plateT = () => { const b = [['ptop','stop'],['pside','sside']].filter(([p]) => S[p] === 'ball').map(([,z]) => S[z]); return b.length ? max(FIX.plate,round(max(...b)*FIX.thick*10)/10) : FIX.plate; };
+  const BK = 7.6; /* 角连接块边长 */
+  function layout() { const { w,h,d,slots } = S, F = FIX, T = plateT(), iw = w/2-T, zr = -d/2+.9, zb = -d/2+T+.5, zt = zb+F.board, zf = d/2-T;
+    /* 下块净高：电源和卡槽谁高听谁的 */
+    const deck = round(max(F.psu[1]+F.lift+1.5,slots*F.slot+3.86)*10)/10, tray = T+deck+F.tray, yb = tray+F.standoff+F.pcb, room = h-T-F.air-yb-F.cpu;
+    /* 主板居中。R 是四角圆弧，后角件固定占 16×16 mm：re 是后板半宽，zc 是后角件前沿，rg 是后角立柱外侧的圆角 */
+    const R = max(min(S.rad,w/2-84),T+.6), re = w/2-16, rg = max(R-6,2), zc = -d/2+16, px = re-6-F.psu[0]/2;
+    /* 半高挡板：xt 是带螺丝的一头，bz 是挡板外表面，xf 是金手指末端 */
+    const xt = -re-1.6, bz = -d/2+T+11.6, xf = xt+67.4, slotY = k => T+.4+k*F.slot;
+    return { T, iw, zr, zb, zt, zf, deck, tray, yu:tray+S.gap, yb, room, bo:0, R, re, rg, zc, pp:w/2-10.7, zp:d/2-16, px, pz:-d/2+T+.2, xt, bz, xf, slotY, yc:slotY(slots-1)+F.slot-3.3, zs:zb+98, card:floor(d-2*T-28.3), cooler:min(F.cooler,max(37,room)), lift:F.pad, under:T+F.lift }; }
+  /* 柔和的接触阴影：底座缝隙里一层，桌面上一层 */
+  const blur = (w,d,out,edge,r) => { const n = 128, c = document.createElement('canvas'), x = c.getContext('2d'); c.width = c.height = n; const im = x.createImageData(n,n), f = (x,y) => { const a = abs(x)-w/2+r, b = abs(y)-d/2+r, t = min(1,max(0,(r-Math.hypot(max(a,0),max(b,0))-min(max(a,b),0))/edge/2+.5)); return t*t*(3-2*t); }; for (let j=0;j<n;j++) for (let i=0;i<n;i++) im.data[(j*n+i)*4+3] = 255*f(((i+.5)/n-.5)*(w+2*out),((j+.5)/n-.5)*(d+2*out)); x.putImageData(im,0,0); return new T3.CanvasTexture(c); };
+  let soft = [], nets = [];
+  /* 过滤网贴在打孔板的内侧，跟着板走；不进零件表，量尺寸时也不算它 */
+  const net = (p,pts,t) => { const m = mesh(new T3.ExtrudeGeometry(new T3.Shape(poly(pts)),{ depth:.3, bevelEnabled:false }),M.net,p,0,0,-t-.36); m.home = p; m.name = 'net'; nets.push(m); };
+  const bare = off => { for (const m of [...soft,...nets]) off ? m.removeFromParent() : m.home.add(m); };
+  const shade = (p,w,d,out,edge,y,o,gap,r) => { const m = new T3.Mesh(new T3.PlaneGeometry((w+2*out),(d+2*out)),new T3.MeshBasicMaterial({ map:blur(w,d,out,edge,r), color:'#000', transparent:true, depthWrite:false, opacity:o })); m.rotation.x = -PI/2; m.position.y = y; m.userData = { o, gap }; m.home = p; m.name = 'soft'; p.add(m); soft.push(m); };
+
+  /* ---------- 连接件：铜柱、角连接块、螺丝、卡扣 ---------- */
+  const DIR = { top:[0,1,0], bottom:[0,-1,0], front:[0,0,1], back:[0,0,-1], left:[-1,0,0], right:[1,0,0] }, plus = (a,k,n) => a.map((v,i) => v+DIR[k][i]*n);
+  const SCREW = (() => { const tint = (g,v) => { g = g.toNonIndexed(); g.setAttribute('color',new T3.Float32BufferAttribute(new Float32Array(g.attributes.position.count*3).fill(v),3)); return g; }, c = (a,b,l,z,n) => new T3.CylinderGeometry(a,b,l,n).rotateX(PI/2).translate(0,0,z); return BGU.mergeGeometries([tint(c(2.75,1.7,1.5,-.7,28),1),tint(c(1.45,1.35,5,-3.9,14),.8),tint(c(1.15,1.15,.1,.05,6),.03)]); })();
+  const CLIP = BGU.mergeGeometries([new T3.CylinderGeometry(3,3,1,24).translate(0,.5,0),new T3.CylinderGeometry(1.2,1.2,3,14).translate(0,2,0),new T3.SphereGeometry(1.8,16,12).translate(0,4.2,0)]).rotateX(PI/2);
+  const screwAt = (k,x,y,z,to,o={}) => { const g = part(o.id||'scr',to,o), m = mesh(SCREW,M.scr,face(g,k,x,y,z)); m.position.z = o.out||.04; if (o.id || o.k) m.scale.setScalar(o.k||1.12); if (o.len) m.scale.z = o.len; };
+  const clipAt = (k,x,y,z,to,o) => mesh(CLIP,M.steel,face(part('clip',to,o),k,x,y,z));
+  const post = (id,x,y0,y1,z,to,o) => { const p = part(id,to,o); cyl(p,M.brass,2.9,y1-y0,x,(y0+y1)/2,z,'y',2.9,6); for (const y of [y0+.1,y1-.1]) cyl(p,M.hole,1.3,.23,x,y,z,'y'); };
+  /* 角连接块：heads 是从块里往外拧的螺丝，螺丝头朝哪边 */
+  const block8 = (x,y,z,to,heads,o={}) => { const h = BK, g = part('blk',to,o); box(g,M.aluIn,BK,h,BK,x,y,z,.5); for (const k of Object.keys(DIR)) { const v = DIR[k]; cyl(face(g,k,x+v[0]*BK/2,y+v[1]*h/2,z+v[2]*BK/2),M.hole,1.3,.04,0,0,0,'z',1.3,16); } for (const k of heads) { const v = DIR[k]; screwAt(k,x+v[0]*BK/2,y+v[1]*h/2,z+v[2]*BK/2,plus(to,k,13),{ hood:o.hood, up:o.up }); } };
+  const bore = (x,y) => ({ w:3.2, h:3.2, r:1.58, x, y });
+
+  /* ---------- 上块：围板（左前右一整块、四角圆弧）加顶板，连成一个盖子整个往上提 ---------- */
+  function buildShell() {
+    const { w,h,d } = S, { T,iw,yu,zf,R,re } = L, sl = d-2*T-.1, hood = { hood:true, up:true }, by = h-T-BK/2;
+    const tf = face(part('top',[0,336,0],hood),'top',0,h,0), nx = iw-2, nf = -(zf-2), nr = d/2-T-1.5, ni = iw-BK-.4, nk = -(zf-BK-.4), nq = max(R-T-2,1);
+    net(tf,[[-nx,nf,nq],[-48.3,nf],[-48.3,nk],[-39.7,nk],[-39.7,nf],[39.7,nf],[39.7,nk],[48.3,nk],[48.3,nf],[nx,nf,nq],...[-44,44].flatMap(v => [[nx,v-4.3],[ni,v-4.3],[ni,v+4.3],[nx,v+4.3]]),[nx,nr,nq],[-nx,nr,nq],...[44,-44].flatMap(v => [[-nx,v+4.3],[-ni,v+4.3],[-ni,v-4.3],[-nx,v-4.3]])],T);
+    L.open = pan(tf,2*iw-.1,sl,T,{ r:R-T, field:{ w:2*iw-15, h:sl-15, kind:S.ptop, size:S.stop } })/(w*d);
+    ushell(part('ush',[0,246,0],hood),yu,h,{ field:S.upper ? { w:d-52, h:h-yu-T-18, y:-T/2, kind:S.pside, size:S.sside } : null, mesh:S.upper && [[-(d/2-24.6),yu+4],[d/2-24.6,yu+4],[d/2-24.6,h-T-BK-.4],[-(d/2-24.6),h-T-BK-.4]] });
+    for (const s of [-1,1]) { for (const z of [-44,44]) block8(s*(iw-BK/2),by,z,[0,298,0],['bottom',s<0?'right':'left'],hood); block8(s*44,by,zf-BK/2,[0,298,0],['bottom','back'],hood);
+      clipAt('bottom',s*(re+6),h-T,-d/2+11,[0,314,0],hood); clipAt('bottom',s*L.pp,h-T,L.zp,[0,314,0],hood); }
+  }
+
+  /* ---------- 下块和骨架：底板、托板、后板、铜柱是骨架，下围板整圈套在外面 ---------- */
+  function buildFrame() {
+    const { w,h,d,gap,slots } = S, { T,iw,zb,zt,zf,deck,tray,yu,yb,px,xt,bz,xf,slotY,yc,zs,pz,under,R,re,rg,zc,pp,zp } = L, t3 = FIX.tray, pf = FIX.psu, ly = tray/2, X = iw-.05, Z0 = -d/2+T+.05, Z1 = zf-.05, Rr = R-T;
+    const zl = -d/2+T+5.75, xl = xt+4.7, xr = xt+77, zR = -d/2+T+8.1, xb = re-2.8, sx = re-3.3, zm = zf-24, st = [px-28,px+28], zst = pz+pf[2]+6.6, rx = xf+7.5, lx = iw-6.8, lz = [-48,48], k = w/180, [a1,a2,cx,jx,kx,ox] = [-54,-32,-6,13,36,53].map(v => v*k), sy = ly+1;
+    /* 底板：两边四个小缺口让下围板的角片穿过，后面两角让开下后角件，前面一个大缺口让前置接口板穿过，这样下围板能整圈往下脱 */
+    const fl = part('floor',[0,0,0]); shade(fl,w-4,d-4,34,16,-FIX.pad+.15,.5,false,R);
+    const under0 = [[xl,zl],[xr,zR],[xb,zl],[rx,zs-36],[rx,zs+36],[-pp,zp],[pp,zp],[0,zm],[st[0],zst],[st[1],zst],...[-lx,lx].flatMap(x => lz.flatMap(z => [[x,z-9.5],[x,z+9.5]]))], x2 = iw-9.6, xn = w/2-10.3, xe = iw-3.3, ze = zc+8.3, zn = zf-17.6, n0 = a1-15, n1 = kx+15;
+    const ff = face(fl,'bottom',0,0,0), Xf = iw-.5, p0 = pz+32.8, p1 = pz+129.4, p2 = pz+142.8; net(ff,[[px-33,p0,2],[px+33,p0,2],[px+33,p1],[px+30.2,p1],[px+30.2,p2,2],[px-30.2,p2,2],[px-30.2,p1],[px-33,p1]],T); net(ff,[[xt+3.5,-45,2],[xt+62.5,-45,2],[xt+62.5,59,2],[xt+3.5,59,2]],T); /* 前一张让开电源的橡胶垫 */
+    pan(ff,2*X,Z1-Z0,T,{ pts:poly([[-xn,Z0,7],[xn,Z0,7],[xn,zc+.3,.5],[xe,zc+.3,1],[xe,ze,1],[Xf,ze,.6],...lz.flatMap(z => [[Xf,z-5.5,.6],[x2,z-5.5,1],[x2,z+5.5,1],[Xf,z+5.5,.6]]),[Xf,Z1,Rr],[n1,Z1,1],[n1,zn,3],[n0,zn,3],[n0,Z1,1],[-Xf,Z1,Rr],...[...lz].reverse().flatMap(z => [[-Xf,z+5.5,.6],[-x2,z+5.5,1],[-x2,z-5.5,1],[-Xf,z-5.5,.6]]),[-Xf,ze,.6],[-xe,ze,1],[-xe,zc+.3,1],[-xn,zc+.3,.5]]),
+      cut:[...row2(5,13,7,46,px,pz+115.8),...row2(5,13,7,46,px,pz+59.8),...row2(4,15,7,42,xt+33,34),...row2(4,15,7,42,xt+33,-20),...under0.map(([x,z]) => bore(x,z))] });
+    for (const [x,z] of [...under0,...[-lx,lx].flatMap(x => lz.map(z => [x,z]))]) screwAt('bottom',x,0,z,[0,-20,0]);
+    for (const x of [-1,1]) for (const z of [-1,1]) cyl(part('foot',[0,-38,0]),M.rubber,8,FIX.pad,x*(w/2-24),-FIX.pad/2,z*(d/2-35));
+    /* 骨架：铜柱、后面的立条和立柱 */
+    for (const x of [-pp,pp]) { post('pl',x,T,T+deck,zp,[0,34,0]); post('pu',x,tray,h-T-.45,zp,[0,150,0]); } post('pl',0,T,T+deck,zm,[0,34,0]);
+    box(part('bar',[0,34,0]),M.aluIn,5.6,deck,11.3,xb,T+deck/2,zl,.4);
+    /* 上后角件：圆角外皮、立柱、固定后板的凸台做成一件，从托板下面拧住 */
+    for (const s of [-1,1]) { const p = part('cu',[s*16,150,-24]); prism(p,M.aluIn,nook(re+1.6,-d/2+16.5,w/2-6,-d/2+6,rg),tray,yu+.1,s); skin(p,yu,h,s); prism(p,M.aluIn,nook(re+1.6,zc,w/2-1,-d/2+1,R-1),yu+.03,h-T-.45,s);
+      box(p,M.aluIn,2.9,h-T-yu-1,8,s*(iw-1.5),(h-T+yu)/2,zc+3,.3); box(p,M.aluIn,6.4,h-T-yb-1.85,6.6,s*(re-1.2),(h-T+yb+.95)/2,-d/2+T+3.8,.3); screwAt('bottom',s*(re+6),tray-t3,-d/2+11,[0,82,0]); }
+    /* 半高卡槽：左边一根螺丝条，右边一根插槽条，中间插挡板 */
+    const led = part('led',[0,34,0]); box(led,M.aluIn,7.4,deck,11.3,xl,T+deck/2,zl,.4); for (let i=0;i<slots;i++) { const y = slotY(i)+FIX.slot/2; cyl(led,M.hole,1.5,.04,xl-3.7,y,bz-5.7,'x'); screwAt('left',xt,y,bz-5.7,[-34,34,-50],{ id:'bscr', out:.9 }); bracket(part('brk',[0,34,-50]),y,'blank'); }
+    pan(face(part('rail',[0,34,0]),'left',xt+73,T+deck/2,zR),16,deck,8,{ r:.8, m:M.aluIn, cut:[...Array(slots)].map((_,i) => ({ w:1.5, h:11, r:.7, x:bz+.45-zR, y:slotY(i)+FIX.slot/2-T-deck/2 })) });
+    const rh = yc-5-T; pan(face(part('rsb',[0,34,0]),'left',xf+5,T+rh/2,zs),98,rh,5,{ r:.8, m:M.aluIn, cut:row2(4,23,15,rh-13).map(c => ({ ...c, r:2.5 })) });
+    for (const x of st) box(part('stop',[0,16,0]),M.aluIn,12,12,8,x,T+6,zst,.5);
+    /* 下围板、它后端的两个角件和四个角片；锁块装在底板上，螺丝从底下穿过角片拧进锁块 */
+    const ls = part('lsh',[0,-34,178]), at = (x,ww,hh,r) => ({ w:ww, h:hh, r, x, y:sy-ly });
+    ushell(ls,0,tray,{ cut:[at(a1,14.4,6.8,.9),at(a2,14.4,6.8,.9),at(cx,9.8,4,1.98),at(jx,7,7,3.48),at(kx,14.6,14.6,1.8),at(ox,2.8,2.8,1.38)], field:{ w:d-52, h:tray-15, kind:S.pside, size:S.sside }, mesh:[[-(d/2-24.6),4],...lz.flatMap(z => [[z-5.6,4],[z-5.6,11.2],[z+5.6,11.2],[z+5.6,4]]),[d/2-24.6,4],[d/2-24.6,tray-t3-.9],[-(d/2-24.6),tray-t3-.9]] });
+    for (const s of [-1,1]) { const p = part('cl',[s*16,-34,150]), y1 = tray-t3-.2; skin(p,0,tray,s); prism(p,M.aluIn,nook(w/2-10,zc,w/2-1,-d/2+1,R-1),.03,y1,s); box(p,M.aluIn,2.9,y1-.1,9,s*(iw-1.5),y1/2+.05,zc+3.5,.3);
+      for (const y of [13,tray-14]) screwAt(s<0?'right':'left',s*(iw-2.95),y,zc+4.4,[s*3,-34,150],{ len:.66 }); }
+    for (const s of [-1,1]) for (const z of lz) { const g = part('lug',[0,-62,178]), inn = s<0?'right':'left'; box(g,M.aluIn,9.2,2.9,10,s*(iw-4.6),1.5,z,.3); box(g,M.aluIn,2.4,10.6,10,s*(iw-1.2),5.3,z,.3); screwAt(inn,s*(iw-2.4),7,z,[-s*13,-62,178],{ len:.66 });
+      const b = part('brg',[0,16,0]); box(b,M.aluIn,BK,BK,27,s*lx,T+BK/2,z,.5); for (const v of [-9.5,0,9.5]) cyl(b,M.hole,1.3,.04,s*lx,T,z+v,'y'); }
+    /* 托板：四边都开通到边上的缺口，只留螺丝、铜柱和主板柱要用的地方。
+       前：左边走细线，右边走主板电源线。左：走显卡槽延长线，后段避开主板柱收窄。右：CPU 供电线直接穿上去。后：通气 */
+    const tr = part('tray',[0,104,0]), V2 = z => -z, up0 = [[xl,zl],[xr,zR],[xb,zl],[0,zm]], stds = [[-78.7,33],[78.7,10],[-78.7,163.5],[78.7,163.5]].map(([x,z]) => [x,zb+z]), na = 8, nb = 74, vf = -Z1, vt = -(zt+2.1), vb = -Z0, xi = 78, xs = 85.5, s0 = d/2-23, s1 = -(zb+40.5), s2 = -(zb+156.5), rz = vb-14, r1 = xl+8.5, r2 = xr-9, r3 = xr+9, r4 = min(72,xb-8.5), mid = -(zb+94.5); shade(tr,w-8,d-8,3.8,4,tray+.12,.9,true,R-4);
+    pan(face(tr,'top',0,tray,0),2*X,Z1-Z0,t3,{ m:M.aluIn, pts:poly([[-X,vf,Rr],[-nb,vf,1],[-nb,vt,3],[-na,vt,3],[-na,vf,1],[na,vf,1],[na,vt,3],[nb,vt,3],[nb,vf,1],[X,vf,Rr],
+      [X,s2,1],[xi,s2,3],[xi,s0,3],[X,s0,1],[X,vb,Rr],[r4,vb,1],[r4,rz,3],[r3,rz,3],[r3,vb,1],[r2,vb,1],[r2,rz,3],[r1,rz,3],[r1,vb,1],[-X,vb,Rr],[-X,s0,1],[-xs,s0,3],[-xs,s1,2],[-xi,s1,3],[-xi,s2,3],[-X,s2,1]]),
+      cut:[{ w:90, h:114, r:5, x:0, y:mid },...[-1,1].flatMap(v => row2(2,14,8,114,v*62,mid)),...[...up0,...stds,[-pp,zp],[pp,zp],[-re-6,-d/2+11],[re+6,-d/2+11]].map(([x,z]) => bore(x,V2(z)))] });
+    for (const [x,z] of up0) screwAt('top',x,tray,z,[0,126,0]);
+    for (const [x,z] of stds) post('std',x,tray,tray+FIX.standoff,z,[0,142,0]);
+    /* 凹缝：四面直接敞开通气，只有四角的柱子连着上下 */
+    /* 后板：夹在两个后角件之间。下块开电源窗和卡槽窗，上块开主板接口 */
+    const rw = 2*re-.5, mid0 = under+pf[1]/2, sh = slots*FIX.slot+.2, ys = [T+5,tray-8], yv = [yb+6,h-8]; pan(face(part('rl',[0,14,-92]),'back',0,ly,-d/2),rw,tray,T,{ r:.8, cut:[{ w:pf[0]-2, h:pf[1]-2, r:1.4, x:-px, y:mid0-ly },{ w:63.8, h:sh, r:1.2, x:-(xt+40.6), y:slotY(0)+sh/2-.1-ly },...[-sx,sx].flatMap(x => ys.map(y => bore(x,y-ly)))] });
+    const io = yb+20.5, y = (h+yu)/2, v1 = io+26, v2y = h-8, ux = re-2.3, bf = face(part('ru',[0,160,-66]),'back',0,y,-d/2); net(bf,[[4-re,v1-2.8-y],[re-4,v1-2.8-y],[re-4,h-4.6-y],[4-re,h-4.6-y]],T); pan(bf,rw,h-yu,T,{ r:.8, cut:[{ w:158.6, h:44.6, r:.8, x:0, y:io-y },...[-ux,ux].flatMap(x => yv.map(v => ({ w:2.6, h:2.6, r:1.28, x, y:v-y })))], field:{ w:2*re-14, h:v2y-v1, y:(v1+v2y)/2-y, kind:S.ptop, size:S.stop } });
+    for (const s of [-1,1]) { for (const v of ys) screwAt('back',s*sx,v,-d/2,[0,14,-118],{ out:.7 }); for (const v of yv) screwAt('back',s*ux,v,-d/2,[0,160,-92],{ out:.6, k:.78 }); }
+    /* 前置接口板和开关：装在下围板前面的背后 */
+    const fr = part('fio',[0,-12,104]), key = part('key',[0,-34,210]), z = d/2;
+    for (const x of [a1,a2]) { box(fr,M.steel,14,6.4,3.4,x,sy,z-2.5,.7); box(fr,M.hole,12.4,4.8,.4,x,sy,z-.75,.3); box(fr,M.blue,11.2,1.8,.5,x,sy+1,z-.6,.2); }
+    box(fr,M.steel,9.4,3.6,3.4,cx,sy,z-2.5,1.7); box(fr,M.hole,8.2,2.4,.4,cx,sy,z-.75,1.1); box(fr,M.steel,6,.7,.5,cx,sy,z-.6,.2); cyl(fr,M.black,3.4,2.6,jx,sy,z-1.7,'z',3.4,40); cyl(fr,M.hole,1.8,.3,jx,sy,z-.35,'z',1.8,28); cyl(fr,M.hole,1.35,.4,ox,sy,z-1.4,'z',1.35,20);
+    box(fr,M.hole,14.4,14.4,.6,kx,sy,z-3.4,1.6); box(key,M.key,13.7,13.7,3.4,kx,sy,z-1.5,1.5); box(key,M.led,5.6,1.3,.3,kx,sy,z+.13,.1);
+    box(fr,M.pcb,kx-a1+26,1.4,15,(kx+a1)/2,sy-6.6,zf-9,.3); for (const [x,ww,hh] of [[a1,14,8],[a2,14,8],[cx,9,6],[jx,8,8],[kx,12,12]]) box(fr,M.steelIn,ww,hh,11,x,sy,zf-6,.6);
+  }
+
+  /* 半高挡板：79.2 × 18.42 mm，一头折弯带螺丝孔，一头收窄插进插槽条 */
+  function bracket(p,y,kind) {
+    const { xt,bz } = L, m = M.steel, f = face(p,'back',xt,y,bz), s = new T3.Shape(v2([[0,-9.21],[0,9.21],[-68.5,9.21],[-71.8,5.1],[-79.2,5.1],[-79.2,-5.1],[-71.8,-5.1],[-68.5,-9.21]]));
+    if (kind === 'card') for (const x of [-25,-44]) s.holes.push(rect(16.4,13.6,x,0,.6)); else for (let i=0;i<9;i++) s.holes.push(rect(3,12,-14-i*6,0,1.4));
+    mesh(BGU.toCreasedNormals(new T3.ExtrudeGeometry(s,{ depth:.9, bevelEnabled:false, curveSegments:8 }).translate(0,0,-.9),.4),m,f);
+    mesh(plate(11.4,18.42,.9,1,[circ(2.1,0,0)]),m,face(p,'left',xt,y,bz-5.7));
+  }
+
+  /* ---------- 主板 ---------- */
+  function buildBoard() {
+    const { yb,zb,zr,bo } = L, off = to => { const g = new Group(); g.position.x = bo; part(null,to).add(g); return g; }, p = off([0,165,0]), B = FIX.board, Z = z => zb+z, up = (m,w,h,d,x,z,r) => box(p,m,w,h,d,x,yb+h/2,Z(z),r);
+    box(p,M.pcb,B,FIX.pcb,B,0,yb-FIX.pcb/2,Z(B/2),.3);
+    for (const [x,z] of [[-78.7,33],[78.7,10],[-78.7,163.5],[78.7,163.5]]) { cyl(p,M.brass,4.2,.2,x,yb+.1,Z(z)); screw(p,'top',x,yb+.1,Z(z),2.8); }
+    /* 插座和 CPU */
+    const cx = 5, cz = 84; up(M.steelIn,56,3,58,cx,cz,1); up(M.black,48,3.6,50,cx,cz,.6); up(M.sink,37,FIX.cpu-.2,37,cx,cz,1); cyl(p,M.steelIn,1,54,cx+30,yb+4,Z(cz),'z');
+    /* 供电：电感、电容、散热片 */
+    many(p,new RoundedBoxGeometry(7,6.5,7,2,.8),M.dark,[...Array(7)].map((_,i) => [cx-30+i*10,yb+3.2,Z(43)])); many(p,new RoundedBoxGeometry(7,6.5,7,2,.8),M.dark,[...Array(6)].map((_,i) => [cx+44,yb+3.2,Z(58+i*9.4)]));
+    many(p,new T3.CylinderGeometry(3,3,8.5,20),M.sink,[...Array(5)].map((_,i) => [cx+53,yb+4.2,Z(60+i*9)])); many(p,new T3.CylinderGeometry(2.5,2.5,7,18),M.sink,[[-60,yb+3.5,Z(120)],[-60,yb+3.5,Z(127)],[-60,yb+3.5,Z(134)],[62,yb+3.5,Z(150)],[55,yb+3.5,Z(150)]]);
+    many(p,new T3.BoxGeometry(2.2,.9,1.2),M.zinc,[...Array(70)].map((_,i) => [-68+((i*37)%132),yb+.45,Z(38+((i*53)%126))])); many(p,new T3.BoxGeometry(5,1.2,5),M.black,[...Array(12)].map((_,i) => [-64+((i*61)%124),yb+.6,Z(116+((i*29)%46))]));
+    const sink = new T3.Shape(); sink.moveTo(0,0); sink.lineTo(30,0); sink.lineTo(30,20); sink.lineTo(20,36); sink.lineTo(0,36); sink.closePath(); const sk = mesh(BGU.toCreasedNormals(new T3.ExtrudeGeometry(sink,{ depth:104, bevelThickness:.8, bevelSize:.8, bevelOffset:-.8, bevelSegments:2 }),.3),M.sink,p,-26,yb+6,Z(4)); sk.rotation.y = -PI/2; sk.position.x = 78; many(p,new T3.BoxGeometry(100,.8,.9),M.dark,[0,1,2,3,4].map(i => [26,yb+42.1,Z(8+i*3.2)]));
+    /* M.2 散热片、芯片组、显卡槽、接口 */
+    up(M.sink,24,7,82,-52,88,1.2); many(p,new T3.BoxGeometry(.9,.7,72),M.dark,[...Array(7)].map((_,i) => [-61+i*3,yb+7.2,Z(88)]));
+    up(M.black,7.4,11.2,89,-77,98,.5); up(M.hole,1.7,.6,84,-77,98,.2).position.y = yb+11.3; up(M.zinc,9.4,9.5,2,-77,53,.3);
+    up(M.black,52,11,9.6,41,164.5,.6); many(p,new T3.BoxGeometry(2.9,.5,2.9),M.hole,[...Array(24)].map((_,i) => [18+(i%12)*4.18,yb+11.1,Z(162.4+floor(i/12)*4.2)]));
+    up(M.black,17.4,11,9.4,70,34,.6); up(M.wB,20,8,9,-14,165,.5); for (const x of [-34,-50]) { up(M.black,14,8.6,8,x,165,.5); up(M.hole,11,.6,4.4,x,165,.2).position.y = yb+8.6; }
+    /* 后置接口：挡板、端口 */
+    const io = face(p,'back',0,yb+20.5,zr-.2), Q = (u,v,w,h,m,d=1.2,r=.5) => box(io,m,w,h,d,u-79,v-22,.4,r); mesh(plate(158,44,1,1.4),M.io,io,0,0,.3);
+    const usb = (u,v,c) => { Q(u,v,14.6,6.8,M.steel,1.4); Q(u,v,12.6,4.8,M.hole,1.9,.2); Q(u,v+1.1,11,1.7,c,2.1,.1); }, usbc = (u,v) => { Q(u,v,9.6,4,M.steel,1.4,1.9); Q(u,v,7.6,2.2,M.hole,1.9,1); };
+    Q(17,31,18,7,M.steel,1.4); Q(17,31,16,5,M.hole,1.9,.3); Q(17,13,16,6.4,M.steel,1.4); Q(17,13,14,4.4,M.hole,1.9,1); cyl(io,M.black,2.4,1.6,33-79,-4,.9,'z');
+    usb(50,33,M.blue); usb(50,24,M.blue); usbc(50,10); usb(71,31,M.black); usb(71,22,M.black); usbc(71,10); Q(105,31,17,14,M.steel,1.4); Q(105,31,13,10.4,M.red,1.9,.4); Q(105,29.6,10,6,M.hole,2.1,.2); usb(105,17,M.blue); usb(105,8,M.blue);
+    for (const v of [32,12]) { cyl(io,M.gold,5.4,2,125-79,v-22,.9,'z',5.4,6); cyl(io,M.gold,3.3,9,125-79,v-22,4.6,'z'); cyl(io,M.hole,1.7,.5,125-79,v-22,9.2,'z'); } [[34,M.sky],[22.5,M.green],[11,M.pink]].forEach(([v,m]) => { cyl(io,m,4.3,1.6,146-79,v-22,.9,'z'); cyl(io,M.hole,1.9,.6,146-79,v-22,1.7,'z'); });
+    for (const [x,w,hh,dd] of [[62,20,34,18],[29,16,34,20],[8,16,32,20],[-26,18,34,24],[-67,14,38,14]]) up(M.steelIn,w,hh,dd,x,dd/2+.5,.5);
+    /* 内存 */
+    const ram = off([0,184,0]); for (const z of [143,152.5]) { box(p,M.black,142,6,6.4,2,yb+3,Z(z),.6); for (const s of [-1,1]) box(p,M.dark,5,13,6.6,2+s*71,yb+6.5,Z(z),1); box(ram,M.pcb,133,29,1.3,2,yb+18,Z(z),.2); const sp = new T3.Shape(); sp.moveTo(-66,0); sp.lineTo(66,0); sp.lineTo(66,22); sp.lineTo(56,28); sp.lineTo(12,28); sp.lineTo(7,25); sp.lineTo(-7,25); sp.lineTo(-12,28); sp.lineTo(-56,28); sp.lineTo(-66,22); sp.closePath(); mesh(BGU.toCreasedNormals(new T3.ExtrudeGeometry(sp,{ depth:5, bevelThickness:.7, bevelSize:.7, bevelOffset:-.7, bevelSegments:2 }),.3),M.ram,ram,2,yb+8,Z(z)-2.5); box(ram,M.dark,40,7,6.8,2,yb+19,Z(z),.4); }
+    L.cx = cx+bo; L.cz = Z(cz);
+  }
+
+  /* ---------- 下压式散热器 ---------- */
+  function buildCooler() {
+    const { yb,cx,cz,cooler:H } = L, p = part(null,[0,206,0]), y0 = yb+FIX.cpu, fb = max(13,H*.34), ft = H-15, N = 44, W = 94;
+    box(p,M.pipe,42,5,42,cx,y0+2.5,cz,1); box(p,M.steelIn,96,2.4,12,cx,y0+6,cz,1); for (const x of [-1,1]) for (const z of [-1,1]) { box(p,M.steelIn,10,2,30,cx+x*40,y0+4.8,cz+z*20,1); cyl(p,M.steelIn,3,10,cx+x*39,y0+1,cz+z*39); }
+    many(p,new T3.BoxGeometry(W,ft-fb,.45),M.fin,Array.from({ length:N },(_,i) => [cx,y0+(fb+ft)/2,cz-W/2+W/N*(i+.5)])); for (const s of [-1,1]) box(p,M.fin,.8,ft-fb-2,W-1,cx+s*(W/2-6),y0+(fb+ft)/2,cz,.2);
+    for (let i=0;i<4;i++) for (const s of [-1,1]) { const z = cz-13.5+i*9, zo = cz-31+i*20.5, ym = (fb+ft)/2, X = W/2+3; tube(p,M.pipe,3,[[cx+s*4,y0+5,z],[cx+s*24,y0+5,z],[cx+s*(X-8),y0+7,(z+zo)/2],[cx+s*X,y0+(5+ym)/2,zo],[cx+s*(X-6),y0+ym-1,zo],[cx+s*20,y0+ym,zo]],44); cyl(p,M.pipe,3,3,cx+s*(W/2-1),y0+ym,zo,'x',1.2,16); }
+    fan(p,W,cx,y0+H-7.5,cz,'y'); for (const s of [-1,1]) tube(p,M.steelIn,.7,[[cx+s*47,y0+ft-14,cz-30],[cx+s*48,y0+H-3,cz-34],[cx+s*42,y0+H+.4,cz-38],[cx+s*48.4,y0+H-1,cz],[cx+s*42,y0+H+.4,cz+38],[cx+s*48,y0+H-3,cz+34],[cx+s*47,y0+ft-14,cz+30]],60);
+  }
+
+  /* ---------- Flex 电源 ---------- */
+  function buildLower() {
+    const { px,pz,T,under } = L, [w,h,l] = FIX.psu, y = under+h/2, p = part(null,[0,46,0]);
+    for (const [k,a,b,u,v,q] of [['left',l,h,-w/2,0,0],['right',l,h,w/2,0,0],['top',w,l,0,h/2,0],['bottom',w,l,0,-h/2,0],['front',w,h,0,0,l/2]]) mesh(plate(a,b,1,.8,k==='front'?[rect(24,14,-18,2,3),...slots(5,3,6,8,4,5,20,0)]:k==='right'?slots(9,1,5,1,2.4,24,-48,0):[]),M.zinc,face(p,k,px+u,y+v,pz+l/2+q));
+    box(p,M.black,w-3,h-3,l-14,px,y,pz+l/2,.5); const b = face(p,'back',px,y,pz), dots = []; for (let j=-4;j<=4;j++) for (let i=-6;i<=6;i++) { const u = i*5.2+(j&1?2.6:0), v = j*4.5; if (u*u+v*v < 17.5*17.5) dots.push(circ(1.9,u-14,v)); }
+    mesh(plate(w,h,1,.8,[...dots,rect(27,20,23,0,1.5)]),M.steel,b); fan(p,36,px+14,y,pz+9).rotation.y = PI; box(b,M.black,31,25,1.4,23,0,.2,1.6); box(b,M.hole,25,18,1,23,0,.6,1.4); for (const [u,v] of [[16.5,0],[23,4],[29.5,0]]) box(b,M.silver,1.8,4.6,1.2,u,v,.9,.3);
+    mesh(plate(84,29,.2,1),M.label,face(p,'right',px+w/2+.15,y,pz+l/2+14)); mesh(plate(56,92,.2,1),M.label,face(p,'top',px,y+h/2+.15,pz+l/2)); many(p,new T3.BoxGeometry(42,.12,1.3),M.zinc,[...Array(9)].map((_,i) => [px,y+h/2+.28,pz+44+i*7])); box(p,M.dark,26,16,4,px-18,y+2,pz+l+1,2);
+    for (const [x,z] of [[-35.6,16],[35.6,16],[-35.6,l-14],[35.6,l-14]]) box(p,M.rubber,10,FIX.lift,12,px+x,T+FIX.lift/2,pz+z,.6);
+  }
+
+  /* ---------- 后面卡槽里的东西：半高卡、2.5 寸硬盘支架、显卡槽延长线 ---------- */
+  const strip = (p,m,pts,t,z,w) => { const N = 70, c = new T3.CatmullRomCurve3(pts.map(([x,y]) => V(x,y,0)),false,'centripetal').getSpacedPoints(N), a = [], b = []; c.forEach((q,i) => { const u = c[min(i+1,N)], v = c[max(i-1,0)], n = Math.hypot(u.x-v.x,u.y-v.y), dx = (u.x-v.x)/n*t/2, dy = (u.y-v.y)/n*t/2; a.push([q.x-dy,q.y+dx]); b.push([q.x+dy,q.y-dx]); }); mesh(BGU.toCreasedNormals(new T3.ExtrudeGeometry(new T3.Shape(v2([...a,...b.reverse()])),{ depth:w, bevelEnabled:false }),.5),m,p,0,0,z-w/2); };
+  function buildSlots() {
+    const { slots,fit } = S, { T,iw,bo,yb,tray,xt,bz,xf,slotY,yc,zs } = L, zi = bz+.9; if (fit === 'blank') return;
+    for (let k=0;k<slots;k++) { const y0 = slotY(k), y = y0+FIX.slot/2, isCard = fit === 'card' && k === slots-1, g = part(null,[0,isCard?50:34,-64]); bracket(g,y,isCard?'card':'ssd');
+      if (!isCard) { const x = xt+37, l = FIX.ssd[2]; box(g,M.steelIn,69.8,1.2,l+6,x,y-5.4,zi+l/2+3,.3); box(g,M.steelIn,60,5,1.2,x-2,y-3.6,zi+.6,.3); box(g,M.ssd,FIX.ssd[0]-.6,FIX.ssd[1],l,x,y-1.2,zi+4+l/2,.9); box(g,M.label,52,.3,62,x,y+2.4,zi+54,.1); box(g,M.pipe,52,.32,9,x,y+2.42,zi+27,.1); box(g,M.black,40,4.6,5,x+8,y-1.4,zi+l+6,.4); L.sata = [x+8,y-1.4,zi+l+9]; continue; }
+      const len = min(FIX.card[1],L.card)-.9, x1 = xt+3, w = FIX.card[0]; box(g,M.pcb,w-7,1.6,len,x1+(w-7)/2,yc,zi+len/2,.2); box(g,M.pcb,8,1.6,84,xf-4,yc,zs,.2); box(g,M.gold,6,1.72,82,xf-3.4,yc,zs,.05);
+      for (const u of [25,44]) { box(g,M.steel,16,13.2,24,xt+u,y,zi+10.5,.5); box(g,M.hole,12.6,9.6,.6,xt+u,y,bz-.62,.4); box(g,M.gold,9,.8,.5,xt+u,y+2.6,bz-.8,.1); }
+      box(g,M.dark,44,2.4,44,xt+34,yc-2,zi+72,.4); many(g,new T3.BoxGeometry(1.2,7.4,44),M.sink,[...Array(14)].map((_,i) => [xt+13.5+i*3.15,yc-6.8,zi+72])); box(g,M.black,12,1.6,12,xt+18,yc-1.5,zi+118,.2); box(g,M.black,9,1.4,9,xt+40,yc-1.4,zi+114,.2); many(g,new T3.CylinderGeometry(2.6,2.6,6,16),M.sink,[0,1,2].map(i => [xt+14+i*9,yc-3.8,zi+138]));
+      /* 延长线：上头插主板显卡槽，从主板左边的孔下来，贴着托板底面拐到卡的插座 */
+      const r = part(null,[0,112,0]), xs = bo-77, xw = -iw+6, y3 = tray-FIX.tray; box(r,M.black,11.2,7.4,89,xf-2.4,yc,zs,.5); box(r,M.dark,1.6,13.6,98,xf+4,yc-3,zs,.2);
+      box(r,M.dark,1.6,16,84,xs,yb+16.6,zs,.2); box(r,M.black,4.4,7,90,xs,yb+22,zs,.5);
+      for (let i=0;i<4;i++) for (const j of [0,1]) { const e = j*.95; strip(r,j?M.wK:M.cable,[[xf+4.8,yc-1.4+e],[xf+8.6-e,yc-.9+e],[xf+10.4-e,yc+1.9],[xf+8,y3-1.15-e],[xf-2,y3-1-e],[-iw+26,y3-1-e],[xw+7,y3-.9-e],[xw+1.2+e*.5,tray+.4],[xw+e,tray+6],[xw+e,yb+9],[xw+1.6+e,yb+17.6-e*.3],[xs-3.6,yb+22.3-e],[xs-1.6,yb+22.4-e]],.8,zs-31.5+i*21,19.4); }
+    }
+  }
+
+  /* ---------- 走线 ---------- */
+  function buildWires() {
+    const { px,yb,zb,zt,zf,zs,xf,pz,cx,cz,bo,cooler,under,tray } = L, g = cables = new Group(); root.add(g); const pf = pz+FIX.psu[2]+2, py = under+22, cols = [M.wY,M.wK,M.wR,M.wO,M.wK,M.wY,M.wR,M.wK,M.wO,M.wY,M.wK,M.wR], y3 = tray-FIX.tray;
+    /* 主板电源线：从电源前面出来，走前面右边的缺口直接上去 */
+    for (let i=0;i<12;i++) for (let j=0;j<2;j++) { const c = (i*5+j*3)%12, u = (c%6-2.5)*2.15, v = ((c>5?2:0)+j-1.5)*2.15, x = 18+i*4.18, e = zt+11-j*2.6; tube(g,cols[(i+j*5)%12],.95,[[px-18+u,py+v,pf-2],[px-17+u,py+v,pf+5],[(px-16+x)/2+u*.5,py+9+v*.6,zt-3+v*.4],[x*.9+5,y3-5,e-3],[x*.92+4,tray+1,e],[x*.97+1.3,yb+8,e],[x,yb+20,zt+3.5-j*2],[x,yb+24,zb+166.6-j*4.2],[x,yb+11,zb+166.6-j*4.2]],60); }
+    box(g,M.wK,51,9,9.2,41,yb+14,zb+164.5,.6);
+    /* CPU 供电线：从电源前面绕到右边，顺着电源侧面往后，从右侧缺口直接穿上去 */
+    for (let i=0;i<8;i++) { const u = (i%4)*2.05, v = floor(i/4)*2.05, qx = px+49.2; tube(g,i<4?M.wY:M.wK,.95,[[px-4+u,py-8+v,pf-2],[px-2+u,py-8+v,pf+5],[qx-20.4+u,py-7+v+u*.3,pf+9-v],[qx-3.4+u*.7,py-6+v+u*.5,pf-1-v],[qx+v,py-5+u,pf-26],[qx+.4+v,py+u,zb+98],[qx+1+v,y3-9+u,zb+74],[max(87.6,qx-4)+v,yb+1+u,zb+55],[86.2+v,yb+10+u,zb+43],[64+i%4*4.1,yb+21,zb+35+v],[64+i%4*4.1,yb+10,zb+32+v]],64); }
+    box(g,M.wK,17,8,9,70,yb+14,zb+34,.6);
+    /* 硬盘线和前面板线：细线走前面左边的缺口 */
+    if (L.sata) { const [x,y,z] = L.sata, e = zt+7.6; tube(g,M.wR,1.6,[[x+8,y,z-2],[x+8,y,z+9],[x+10,y+6,zf-22],[bo-46,y3-4,e+4.4],[bo-46,tray+4,e+1.4],[bo-47,yb+16,zt+4],[bo-50,yb+19,zb+166],[bo-50,yb+8,zb+165]],50); for (let k=0;k<3;k++) tube(g,[M.wY,M.wR,M.wK][k],.85,[[x-10-k*2,y,z-2],[x-10-k*2,y,z+8],[xf-6,17+k*2,zs+54+k],[xf+16,18.5+k*2,zs+57+k],[px-33+k*2,18.8+k,pf+7+k],[px-26+k*2,py-8,pf+4],[px-24+k*2,py-8,pf-2]],50); }
+    tube(g,M.wK,2.2,[[-20*S.w/180,tray/2-5,zf-17],[bo-12,tray/2+4,zf-17],[bo-12,y3-3,zt+8],[bo-12,tray+4,zt+7],[bo-13,yb+16,zt+4],[bo-14,yb+18,zb+166],[bo-14,yb+8,zb+165]],50);
+    tube(g,M.wK,1.2,[[cx-44,yb+FIX.cpu+cooler-9,cz-40],[cx-54,yb+FIX.cpu+cooler-14,cz-44],[cx-58,yb+22,cz-50],[cx-50,yb+8,cz-46]],40);
+  }
+
+  /* ---------- 比大小用的可乐罐：标准 330 ml，直径 66、高 115.2 mm ---------- */
+  const can = new Group(); can.scale.setScalar(.01); scene.add(can); let canAt = [-1,1], canTurn = 0; const canFace = Math.atan2(.66,1.05);
+  (() => { const cv = document.createElement('canvas'), x = cv.getContext('2d'); cv.width = 1024; cv.height = 876; const tex = new T3.CanvasTexture(cv); tex.colorSpace = T3.SRGBColorSpace; tex.wrapS = T3.RepeatWrapping; tex.repeat.x = 2; tex.anisotropy = 8;
+    const draw = () => { x.fillStyle = '#c4121f'; x.fillRect(0,0,1024,876); x.fillStyle = '#fff'; x.beginPath(); x.moveTo(0,600); x.bezierCurveTo(260,470,420,760,700,640); x.bezierCurveTo(860,570,940,560,1024,600); x.lineTo(1024,640); x.bezierCurveTo(900,610,820,640,700,700); x.bezierCurveTo(420,830,250,540,0,650); x.fill(); x.textAlign = 'center'; x.font = '700 300px "PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif'; x.fillText('可乐',512,430); x.font = '600 76px Barlow,sans-serif'; x.fillText('330 ml',512,800); tex.needsUpdate = true; }; document.fonts?.load('600 76px Barlow').then(() => { draw(); need = true; },() => {});
+    const red = std('#c4121f',.35,.3), lab = std('#fff',.35,.3,{ map:tex }), sil = std('#cfd1d4',.9,.28), lathe = (m,a) => mesh(new T3.LatheGeometry(a.map(([r,y]) => new T3.Vector2(r,y)),72),m,can);
+    lathe(sil,[[0,7],[14,5.4],[21,2],[23.4,.2],[25,0],[26.4,.8],[27.4,2.4]]); lathe(red,[[27.4,2.4],[30.4,6],[32.4,9.6],[33,13]]); mesh(new T3.CylinderGeometry(33,33,86,72,1,true),lab,can,0,56,0).rotation.y = -PI/2+canFace; lathe(red,[[33,99],[32.4,102],[30.4,106],[28,110],[26.6,111.6]]); lathe(sil,[[26.6,111.6],[27,112.2],[27.2,113],[27.2,114.6],[26.7,115.2],[25.8,115.1],[25.4,114],[25,110.2],[23.6,109.4],[22.8,110.6],[0,110.6]]);
+    const tab = new T3.Shape(); tab.absellipse(0,0,8,12.5,0,PI*2); tab.holes.push(new T3.Path().absellipse(0,-5.6,4.6,4.4,0,PI*2)); const t = mesh(new T3.ExtrudeGeometry(tab,{ depth:.7, bevelThickness:.3, bevelSize:.3, bevelSegments:2, curveSegments:20 }),sil,can,0,111,4); t.rotation.x = -PI/2; cyl(can,sil,2.4,1.4,0,112,0); draw(); })();
+  const putCan = () => { const [x,z] = canAt, o = 33+(S.dims?52:24); can.position.set(x*(S.w/2+o)/100,0,(z > 1 ? S.d/2+o : z*(S.d/2-22))/100); can.rotation.y = canTurn; };
+
+  /* ---------- 尺寸线 ---------- */
+  const tags = ['w','h','d'].map(() => $('tags').appendChild(document.createElement('span'))), at = [V(),V(),V()], near = { x:-1, z:1 };
+  function drawDims() { dims.children.forEach(o => o.geometry.dispose()); dims.clear(); const { w,d } = S, b = solo && soloBox, x0 = b ? b.min.x*100 : -w/2, x1 = b ? b.max.x*100 : w/2, y0 = b ? b.min.y*100 : 0, y1 = b ? b.max.y*100 : S.h+L.lift, z0 = b ? b.min.z*100 : -d/2, z1 = b ? b.max.z*100 : d/2, u = b ? min(1,max(x1-x0,y1-y0,z1-z0)/170) : 1;
+    const k = 5*u, fz = near.z > 0 ? z1 : z0, zw = fz+near.z*28*u, q = near.x > 0 ? x0-20*u : x1+20*u, x2 = near.x > 0 ? x1+22*u : x0-22*u, yb = y0+u, v = [x0,yb,zw,x1,yb,zw, q,y0,fz,q,y1,fz, x2,yb,z0,x2,yb,z1];
+    for (const x of [x0,x1]) v.push(x,yb,zw-k,x,yb,zw+k); for (const y of [y0,y1]) v.push(q-k,y,fz,q+k,y,fz); for (const z of [z0,z1]) v.push(x2-k,yb,z,x2+k,yb,z);
+    dims.add(new T3.LineSegments(new T3.BufferGeometry().setAttribute('position',new T3.Float32BufferAttribute(v,3)),M.line)); at[0].set((x0+x1)/2,yb,zw); at[1].set(q,(y0+y1)/2,fz); at[2].set(x2,yb,(z0+z1)/2); tags.forEach((e,i) => { e.textContent = (b ? '' : '宽高深'[i]+' ')+round([x1-x0,y1-y0,z1-z0][i]*10)/10; }); }
+
+  /* ---------- 组装、镜头 ---------- */
+  const keepGeo = { has:g => g === SCREW || g === CLIP || Object.values(FAN).includes(g) || [...cells.values()].includes(g) };
+  function build() {
+    root.traverse(o => { if (o.geometry && !keepGeo.has(o.geometry)) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); }); root.clear(); if (cells.size > 60) { cells.forEach(g => g.dispose()); cells.clear(); } parts = []; rotors = []; cables = null; holes = 0; soft.forEach(m => { m.material.map.dispose(); m.material.dispose(); }); soft = []; nets = []; L = layout(); 
+    buildShell(); buildFrame(); buildBoard(); buildCooler(); buildLower(); buildSlots(); hot = parts.filter(p => !p.userData.id); buildWires(); paint(); pose(); drawDims(); listParts();
+    const { w,d } = S, h = S.h+L.lift, lim = floor(L.room+.01); $('facts').innerHTML = `<span>宽 <b>${w}</b> × 深 <b>${d}</b> × 高 <b>${h}</b> mm</span><span>体积 <b>${(w*h*d/1e6).toFixed(1)}</b> L</span><span>下块 <b>${L.tray}</b> mm，上块 <b>${S.h-L.yu}</b> mm</span><span>散热器限高 <b>${lim}</b> mm</span><span>半高卡槽 <b>${S.slots}</b> 个，卡长 <b>${min(168,L.card)}</b> mm 内</span>`;
+    $('slotnote').textContent = S.slots === 2 ? '两槽占 40.6 mm，正好和 Flex 电源的 40.5 mm 一样高。' : '三槽占 61 mm，比电源高出 20 mm，下块和整机都跟着高 20 mm。';
+    say(lim < 37 ? '这个高度连最矮的下压散热器都放不下，再高一点。' : lim < FIX.cooler ? `高度不够放 67 mm 散热器，图里已换成 ${round(L.cooler)} mm 的。` : '');
+  }
+  function paint() { const dark = new T3.Color(S.shell).getHSL({}).l < .25; for (const m of [M.alu,M.aluIn,M.cell,M.cellIn]) { m.color.set(S.shell); m.metalness = dark ? .3 : .86; m.roughness = dark ? .46 : .41; } M.blade.color.set(S.fan); dirty(); }
+  const bound = new T3.Box3(), size3 = V(), mid = V(), corners = []; let was = 1, fly = null, solo = null, soloBox = null, hover = null;
+  const seen = p => { const u = p.userData, boom = S.explode > 2, inside = boom ? S.guts : S.parts; if (solo) return p === solo; if (!u.id) return inside; return u.id !== 'brk' && u.id !== 'bscr' || u.id === 'bscr' || !inside || S.fit === 'blank'; };
+  function pose() {
+    if (size3.x) was = dist(ray());
+    $('stage').classList.toggle('boom',S.explode > 10); $('stage').classList.toggle('solo',!!solo); const e = S.explode/100, k = e*e*(3-2*e), s = S.slide/100; root.position.y = (L.lift+k*62)/100;
+    for (const p of parts) { const u = p.userData; p.position.copy(u.to).multiplyScalar(k); if (u.up && S.guts) p.position.y += k*92; if (u.hood) p.position.y += s*S.h*.86; p.visible = seen(p); }
+    const lit = min(1,max(k,s,solo?1:0)*3); for (const m of INSIDE) m.envMapIntensity = .07+.73*lit; soft.forEach(m => { m.material.opacity = m.userData.o*(solo ? 0 : m.userData.gap ? 1-min(1,max(k,s)*4) : 1-k); });
+    cables.visible = S.parts && S.wires && e < .02 && !solo; const show = !!solo || S.dims && e < .02 && s < .02; dims.visible = show; tags.forEach(t => { t.hidden = !show; }); ground.visible = !solo && k < .5;
+    root.updateMatrixWorld(true); bare(true); bound.makeEmpty(); corners.length = 0;
+    for (const p of parts) { if (!p.visible) continue; const b = p.userData.box = new T3.Box3().setFromObject(p); bound.union(b); for (let i=0;i<8;i++) corners.push(V(i&1?b.max.x:b.min.x,i&2?b.max.y:b.min.y,i&4?b.max.z:b.min.z)); }
+    can.visible = S.can && e < .02 && !solo; if (can.visible) { putCan(); const { x,z } = can.position, b = new T3.Box3(V(x-.33,0,z-.33),V(x+.33,1.152,z+.33)); bound.union(b); for (let i=0;i<8;i++) corners.push(V(i&1?b.max.x:b.min.x,i&2?b.max.y:b.min.y,i&4?b.max.z:b.min.z)); }
+    bare(false); if (!solo && e < .02) bound.min.y = 0; bound.getSize(size3); bound.getCenter(mid); corners.forEach(c => c.sub(mid)); if (solo) { soloBox = bound.clone(); drawDims(); }
+    const R = size3.length()/2; sun.position.set(-R*1.0,R*2.4,R*1.1).add(mid); sun.target.position.copy(mid); rim.position.set(R*1.5,R*1.3,-R*2).add(mid); rim.target.position.copy(mid); for (const l of [sun,rim]) { const c = l.shadow.camera; c.left = c.bottom = -R*1.12; c.right = c.top = R*1.12; c.near = R*.05; c.far = R*6; c.updateProjectionMatrix(); } dirty();
+  }
+  /* 取景：按当前方向，让模型正好落在标题和按钮之间 */
+  const ex = V(), ey = V(), ez = V(), pt = V();
+  function dist(dir) {
+    ez.copy(dir).normalize(); ex.set(0,1,0).cross(ez); if (ex.lengthSq() < 1e-6) ex.set(1,0,0); ex.normalize(); ey.copy(ez).cross(ex);
+    const { fw,fh } = frame(), f = Math.tan(cam.fov*PI/360), tx = f*cam.aspect*fw, tu = f*fh, pad = (dims.visible ? .3 : .06)*(solo ? min(1,size3.length()/2) : 1); let n = .12;
+    for (const c of corners) { pt.copy(c); pt.x += Math.sign(c.x)*pad; pt.z += Math.sign(c.z)*pad; const x = pt.dot(ex), y = pt.dot(ey), z = pt.dot(ez); n = max(n,z+abs(x)/tx,z+abs(y)/tu); }
+    return n;
+  }
+  /* 画面里留给模型的空位：让开标题、按钮、两侧标注和零件卡片 */
+  const headEnd = () => ($('facts').offsetHeight ? $('facts') : document.querySelector('h1')).getBoundingClientRect().bottom, footTop = () => $('views').offsetHeight ? $('views').getBoundingClientRect().top : $('stage').getBoundingClientRect().bottom;
+  let off = { x:0, y:0 }; const shift = o => { off = o; const b = $('stage'), W = b.clientWidth, H = b.clientHeight; if (W && H) cam.setViewOffset(W,H,-o.x,-o.y,W,H); };
+  function frame() { const b = $('stage').getBoundingClientRect(), W = b.width || 1, H = b.height || 1, e = min(1,max(0,(S.explode-10)/60)), side = 16+(W > 620 && !solo ? 116*e : 0); let l = side, r = W-side, t = headEnd()-b.top+14, d = footTop()-b.top-14;
+    if (solo) { const c = $('card').getBoundingClientRect(); if (W > 760) l = c.right-b.left+16; else d = c.top-b.top-10; } return { x:(l+r)/2-W/2, y:(t+d)/2-H/2, fw:max(.2,(r-l)/W), fh:max(.2,(d-t)/H) }; }
+  const ray = () => cam.position.clone().sub(orbit.target);
+  function follow() { const v = ray(), n = dist(v); v.multiplyScalar(n/was); orbit.target.copy(mid); cam.position.copy(mid).add(v); was = n; shift(frame()); }
+  const marking = () => S.explode > 60 && !solo;
+  const look = (k,jump) => { const [x,,z] = VIEWS[k]; canAt = abs(x) > 2*abs(z) && abs(x) > .5 ? [0,2] : [x < -.5 ? 1 : -1,z < -.5 ? -1 : 1]; canTurn = k === 'top' ? -canFace : Math.atan2(x,z)-canFace; pose(); go(V(...VIEWS[k].slice(0,3)),jump); }; /* 可乐跟着视角换位置，不挡机箱，字朝镜头 */
+  function go(v,jump) { v.normalize(); const to = mid.clone().addScaledVector(v,dist(v)); if (jump || matchMedia('(prefers-reduced-motion:reduce)').matches) { cam.position.copy(to); fly = null; orbit.target.copy(mid); shift(frame()); orbit.update(); dirty(); } else fly = { o0:off, o1:frame(), s:new T3.Spherical().setFromVector3(cam.position.clone().sub(orbit.target)), e:new T3.Spherical().setFromVector3(to.clone().sub(mid)), t0:orbit.target.clone(), t1:mid.clone(), t:0 }; }
+
+  /* ---------- 零件标注、清单、单独看一件 ---------- */
+  const ids = () => Object.keys(BOM).filter(id => parts.some(p => p.userData.id === id && (solo || p.visible))), of = id => parts.filter(p => p.userData.id === id);
+  const num = id => Object.keys(BOM).indexOf(id)+1, mm = v => String(round(v*10)/10);
+  function sizeOf(p) { const [,,,,fixed] = BOM[p.userData.id], keepv = p.visible; p.visible = true; bare(true); const b = new T3.Box3().setFromObject(p).getSize(V()).multiplyScalar(100); bare(false); p.visible = keepv; const a = [b.x,b.y,b.z].sort((m,n) => n-m);
+    if (fixed) return fixed; if (['pu','pl','std'].includes(p.userData.id)) return `六角 5 × ${mm(b.y)}`; if (p.userData.id === 'foot') return `Ø16 × ${mm(b.y)}`; if (p.userData.id === 'clip') return 'Ø6 × '+mm(a[1] < 6.1 ? a[0] : a[1]); return a.map(mm).join(' × '); }
+  function listParts() { let g = ''; $('bom').innerHTML = '<legend>机箱零件</legend>'+Object.keys(BOM).filter(id => of(id).length).map(id => { const [a,n] = BOM[id], h = a === g ? '' : `<h3>${g = a}</h3>`, p = of(id); return `${h}<button type="button" data-part="${id}"><b>${num(id)}</b><span>${n}${p.length > 1 ? ' ×'+p.length : ''}</span><i>${sizeOf(p[0])}</i></button>`; }).join(''); $('bom').hidden = S.explode <= 60; mark(hover); }
+  const outline = new T3.LineSegments(new T3.BufferGeometry(),M.hit); outline.frustumCulled = false; outline.renderOrder = 9; scene.add(outline);
+  function mark(id) { hover = id; const v = []; if (id && !solo) for (const p of of(id)) if (p.visible && p.userData.box) { const { min:a, max:b } = p.userData.box, c = i => [i&1?b.x:a.x,i&2?b.y:a.y,i&4?b.z:a.z]; for (const [i,j] of [[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7]]) v.push(...c(i),...c(j)); }
+    outline.geometry.dispose(); outline.geometry = new T3.BufferGeometry().setAttribute('position',new T3.Float32BufferAttribute(v,3)); outline.visible = v.length > 0; document.querySelectorAll('[data-part]').forEach(e => e.classList.toggle('on',e.dataset.part === id)); need = true; }
+  function single(id) { const first = !solo; if (!id) { if (!solo) return; solo = soloBox = null; $('card').hidden = true; pose(); drawDims(); mark(null); go(V(...VIEWS.iso.slice(0,3))); return; }
+    if (glide) { S[glide.k] = glide.b; glide = null; sync(); } solo = of(id)[0]; const [,n,m,note] = BOM[id], c = of(id).length; mark(id); $('card').hidden = false; $('card').innerHTML = `<h2><b>${num(id)}</b>${n}</h2><dl><dt>尺寸</dt><dd>${sizeOf(solo)}${BOM[id][4] ? '' : ' mm'}${['ush','lsh'].includes(id) ? `，板厚 ${L.T}，圆角 ${mm(L.R)}` : ''}</dd><dt>数量</dt><dd>${c} 个</dd><dt>材料</dt><dd>${m}</dd><dt>装法</dt><dd>${note}</dd></dl><div><button type="button" data-step="-1">上一个</button><button type="button" data-step="1">下一个</button><button type="button" data-step="0">看全部</button></div>`;
+    pose(); const a = size3, c0 = solo.userData.box.getCenter(V()), t = min(a.x,a.y,a.z); go(t === a.y ? V(.5,1,.8) : t === a.x ? V(c0.x < 0 ? -1 : 1,.35,.55) : V(.45,.32,c0.z < 0 ? -1 : 1)); }
+  const step = n => { const a = Object.keys(BOM).filter(id => of(id).length), i = a.indexOf(solo.userData.id); single(a[(i+n+a.length)%a.length]); };
+  $('card').addEventListener('click',e => { const n = e.target.dataset?.step; if (n !== undefined) +n ? step(+n) : single(null); });
+  /* 标注排在画面两侧，引线连到零件上没被挡住的一点 */
+  const lab = new Map(), svg = $('marks').appendChild(document.createElementNS('http://www.w3.org/2000/svg','svg')), ray3 = new T3.Ray(), hitp = V(), inv = V();
+  const labelOf = id => { let e = lab.get(id); if (!e) { e = document.createElement('button'); e.type = 'button'; e.tabIndex = -1; e.dataset.part = id; e.innerHTML = `<b>${num(id)}</b><span>${BOM[id][1]}</span>`; $('marks').append(e); lab.set(id,e); } return e; };
+  function marks() {
+    const on = marking(); $('marks').hidden = !on; if (!on) return; const W = $('stage').clientWidth, H = $('stage').clientHeight, full = W > 620, b0 = $('stage').getBoundingClientRect(), y0 = headEnd()-b0.top+22, y1 = $('views').getBoundingClientRect().top-b0.top-22; $('marks').classList.toggle('nums',!full);
+    const vis = parts.filter(p => p.visible), all = vis.map(p => p.userData.box), prj = v => { p3.copy(v).project(cam); return [(p3.x+1)/2*W,(1-p3.y)/2*H]; }, list = ids(); lab.forEach((e,id) => { e.hidden = !list.includes(id); });
+    const items = list.map(id => { const c = of(id).filter(p => p.visible).slice(0,14).map(p => { const b = p.userData.box; return { b, s:prj(b.getCenter(V())) }; }); return { id, c, x:c.reduce((a,o) => a+o.s[0],0)/c.length, e:labelOf(id) }; }).sort((a,b) => a.x-b.x);
+    const half = ceil(items.length/2), dir = V(); let out = '';
+    items.forEach((it,i) => { it.left = i < half; let best = 1e9; for (const { b } of it.c) { const s = b.getSize(V()), tiny = max(s.x,s.y,s.z) < .13, fr = tiny ? [.5] : [.08,.5,.92]; for (const fx of fr) for (const fy of fr) for (const fz of fr) { pt.set(b.min.x+s.x*fx,b.min.y+s.y*fy,b.min.z+s.z*fz); dir.copy(pt).sub(cam.position); const D = dir.length(); ray3.set(cam.position,dir.divideScalar(D)); let hid = 0; for (const o of all) if (o !== b && ray3.intersectBox(o,hitp) && hitp.distanceTo(cam.position) < D-.004) { hid = 1; break; } const q = prj(pt), sc = hid*4000+(it.left ? q[0] : W-q[0]); if (sc < best) { best = sc; it.p = q; } } } });
+    for (const left of [true,false]) { const a = items.filter(o => o.left === left).sort((m,n) => m.p[1]-n.p[1]), h = min(28,(y1-y0)/max(1,a.length-1)); a.forEach((o,i) => { o.y = max(o.p[1],i ? a[i-1].y+h : y0); }); for (let i=a.length-1, m=y1; i>=0; i--) { a[i].y = min(a[i].y,m); m = a[i].y-h; }
+      for (const o of a) { const w = full ? o.e.offsetWidth : 24, x = left ? 12 : W-12-w; o.e.style.transform = `translate(${x.toFixed(1)}px,${(o.y-12).toFixed(1)}px)`; const ex = left ? x+w+3 : x-3, k = o.id === hover ? ' class="on"' : '', [px,py] = o.p; out += `<path${k} d="M${ex.toFixed(1)} ${o.y.toFixed(1)}h${left?10:-10}L${px.toFixed(1)} ${py.toFixed(1)}"/><circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${k?4:2.5}"/>`; } }
+    svg.innerHTML = out;
+  }
+  $('marks').addEventListener('click',e => { const id = e.target.closest('[data-part]')?.dataset.part; if (id) single(id); });
+  for (const box of [$('marks'),$('bom')]) { box.addEventListener('pointerover',e => { const id = e.target.closest('[data-part]')?.dataset.part; if (id && id !== hover && !solo) mark(id); }); box.addEventListener('pointerleave',() => { if (!solo) mark(null); }); }
+  $('bom').addEventListener('click',e => { const id = e.target.closest('[data-part]')?.dataset.part; if (id) single(id); });
+  const pick = e => { if (!marking()) return null; const b = gl.domElement.getBoundingClientRect(); p3.set((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2,.5).unproject(cam); ray3.set(cam.position,p3.sub(cam.position).normalize()); let best = 1e9, id = null; for (const p of parts) if (p.visible && ray3.intersectBox(p.userData.box,hitp)) { const n = hitp.distanceTo(cam.position); if (n < best) { best = n; id = p.userData.id; } } return id; };
+  let down = null; gl.domElement.addEventListener('pointerdown',e => { down = [e.clientX,e.clientY]; }); gl.domElement.addEventListener('pointerup',e => { if (down && Math.hypot(e.clientX-down[0],e.clientY-down[1]) < 5) { const id = pick(e); if (id) single(id); } down = null; });
+  gl.domElement.addEventListener('pointermove',e => { if (e.buttons || e.pointerType === 'touch') return; const id = pick(e); gl.domElement.style.cursor = id ? 'pointer' : ''; if (id !== hover && !solo) mark(id); });
+
+  let need = true; function dirty() { need = true; gl.shadowMap.needsUpdate = true; }
+  function size() { const b = $('stage').getBoundingClientRect(); if (!b.width || !b.height) return; was = dist(ray()); gl.setPixelRatio(min(devicePixelRatio,2)); gl.setSize(b.width,b.height,false); cam.aspect = b.width/b.height; cam.updateProjectionMatrix(); follow(); need = true; }
+  const p3 = V(), clock = new T3.Clock();
+  function render() { const nx = cam.position.x < -.05 ? -1 : cam.position.x > .05 ? 1 : near.x, nz = cam.position.z < -.05 ? -1 : cam.position.z > .05 ? 1 : near.z; if (nx !== near.x || nz !== near.z) { near.x = nx; near.z = nz; drawDims(); }
+    M.line.color.set(getComputedStyle($('stage')).color); gl.render(scene,cam); marks(); if (dims.visible) { const W = $('stage').clientWidth, H = $('stage').clientHeight; tags.forEach((e,i) => { p3.copy(at[i]).multiplyScalar(.01).project(cam); e.style.transform = `translate(${((p3.x+1)/2*W).toFixed(1)}px,${((1-p3.y)/2*H).toFixed(1)}px) translate(-50%,-50%)`; }); } }
+  let glide = null;
+  function loop() {
+    const raw = min(clock.getDelta(),.4), dt = min(raw,.05);
+    if (glide) { glide.t = min(1,glide.t+raw*1.5); const k = glide.t<.5 ? 4*glide.t**3 : 1-((-2*glide.t+2)**3)/2; S[glide.k] = glide.a+(glide.b-glide.a)*k; if (glide.t === 1) { S[glide.k] = glide.b; glide = null; keep(); } sync(); pose(); follow(); $('bom').hidden = S.explode <= 60; }
+    if (fly) { fly.t = min(1,fly.t+raw*1.7); const k = 1-(1-fly.t)**3, { s,e } = fly; let da = e.theta-s.theta; da -= round(da/(2*PI))*2*PI; orbit.target.lerpVectors(fly.t0,fly.t1,k); cam.position.setFromSphericalCoords(s.radius+(e.radius-s.radius)*k,s.phi+(e.phi-s.phi)*k,s.theta+da*k).add(orbit.target); shift({ x:fly.o0.x+(fly.o1.x-fly.o0.x)*k, y:fly.o0.y+(fly.o1.y-fly.o0.y)*k }); if (fly.t === 1) fly = null; need = true; }
+    orbit.autoRotate = S.turn; if (orbit.update(dt)) need = true;
+    if (S.spin && hot[0]?.visible) { for (const r of rotors) r.rotation.z -= dt*8; need = true; }
+    if (need) { need = false; render(); }
+  }
+
+  /* ---------- 交互 ---------- */
+  const SOFT = new Set(['slide','explode','dims','parts','wires','guts','can']), PAINT = new Set(['shell','fan']); let queued = false;
+  const rebuild = () => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; build(); follow(); }); };
+  function set(k,v) { if (S[k] === v) return; if (k === 'slots') S.h += (v-S.slots)*20; S[k] = v; if (solo) { solo = soloBox = null; $('card').hidden = true; } sync(); if (k === 'explode') $('bom').hidden = S.explode <= 60; if (SOFT.has(k)) { pose(); follow(); } else if (PAINT.has(k)) paint(); else if (k === 'bg' || k === 'spin' || k === 'turn') need = true; else rebuild(); }
+  $('form').addEventListener('submit',e => e.preventDefault());
+  $('form').addEventListener('input',e => { const t = e.target; fly = null; if (t.type === 'range') glide = null; if (t.type === 'range') set(t.id,+t.value); else if (t.type === 'radio') set(t.name,t.value); else if (t.type === 'checkbox') set(t.id,t.checked); });
+  $('form').addEventListener('change',e => { const t = e.target; if (t.type === 'number') { const k = t.id.slice(0,-2); t.blur(); if (t.value !== '') set(k,min(+t.max,max(+t.min,+t.value))); sync(); } keep(); });
+  $('form').addEventListener('click',e => { const { slide:v, k, val } = e.target.dataset || {}; if (k) { set(k,k === 'slots' ? +val : val); keep(); return; } if (v !== undefined) ease('slide',+v); });
+  const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches, ease = (k,b) => { fly = null; if (solo) single(null); if (calm()) { set(k,b); keep(); } else { fly = null; glide = { k, a:S[k], b, t:0 }; } };
+  $('boom').onclick = () => { const on = S.explode > 50; if (!on && S.slide) S.slide = 0; ease('explode',on ? 0 : 100); $('form').scrollTop = 0; };
+  addEventListener('keydown',e => { if (e.key === 'Escape' && solo) single(null); });
+  $('views').addEventListener('click',e => { const v = e.target.dataset.v; if (v) { glide = null; look(v); } });
+  orbit.addEventListener('start',() => { fly = null; }); orbit.addEventListener('change',() => { need = true; });
+  const back = () => { if (!undo.length) return; glide = null; solo = soloBox = null; $('card').hidden = true; S = clean(JSON.parse(undo.pop())); last = JSON.stringify(S); try { localStorage.setItem(KEY,last); } catch {} sync(); build(); follow(); };
+  $('undo').onclick = back; addEventListener('keydown',e => { if ((e.metaKey||e.ctrlKey) && !e.shiftKey && e.key === 'z' && e.target.type !== 'number') { e.preventDefault(); back(); } });
+  $('reset').onclick = () => { glide = null; solo = soloBox = null; $('card').hidden = true; S = { ...DEF }; sync(); build(); look('iso',true); keep(); say('已恢复默认。'); };
+  $('copy').onclick = async () => { try { await navigator.clipboard.writeText(`ITX 工作站机箱：宽 ${S.w} 深 ${S.d} 高 ${S.h} mm，圆角 ${S.rad}，顶面${PAT[S.ptop][0]} ${S.stop}，侧面${PAT[S.pside][0]} ${S.sside}，后面 ${S.slots} 个半高卡槽\n${JSON.stringify(S)}`); say('参数已复制，可以直接粘贴给 Claude。'); } catch { say('浏览器没有允许复制。'); } };
+
+  /* ---------- 导出 ---------- */
+  const shot = () => new Promise(ok => { render(); const c = document.createElement('canvas'), a = gl.domElement; c.width = a.width; c.height = a.height; const x = c.getContext('2d'); x.fillStyle = getComputedStyle($('stage')).backgroundColor; x.fillRect(0,0,c.width,c.height); x.drawImage(a,0,0); c.toBlob(ok,'image/png'); });
+  const model = async () => { const { GLTFExporter } = await import('three/addons/exporters/GLTFExporter.js'), g = new Group(), c = root.clone(true), inst = []; g.name = 'itx-case';
+    c.traverse(o => { if (o.isInstancedMesh) inst.push(o); if (o.name === 'soft') o.visible = false; }); for (const o of inst) { const src = BGU.mergeVertices(o.geometry.clone().deleteAttribute('uv')), q = new T3.Matrix4(), all = []; for (let i=0;i<o.count;i++) { o.getMatrixAt(i,q); all.push(src.clone().applyMatrix4(q)); } const m = new T3.Mesh(BGU.mergeGeometries(all),o.material); m.position.copy(o.position); m.quaternion.copy(o.quaternion); m.visible = o.visible; o.parent.add(m); o.removeFromParent(); }
+    c.position.set(0,root.position.y/10,0); c.scale.setScalar(.001); g.add(c); g.updateMatrixWorld(true); return new Blob([await new GLTFExporter().parseAsync(g,{ binary:true, onlyVisible:true })],{ type:'model/gltf-binary' }); };
+  const offer = save => { for (const [id,name,make] of [['png','ITX机箱.png',shot],['glb','ITX机箱.glb',model]]) { $(id).hidden = false; $(id).onclick = async () => { say('正在生成…'); try { await save(name,await make()); say(`${name} 已生成。`); } catch { say('没有保存成功，可能是取消了。'); } }; } };
+  if (window.claude?.use) claude.use('downloads').then(d => { if (d) offer(async (name,data) => { if (name.endsWith('.glb')) { const { zipSync } = await import('three/addons/libs/fflate.module.js'); data = new Blob([zipSync({ [name]:new Uint8Array(await data.arrayBuffer()) })]); name = name.replace('.glb','-GLB.zip'); } await d.save({ filename:name, data }); }); }).catch(() => {});
+  else offer((name,b) => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href),5000); });
+
+  build(); const ro = new ResizeObserver(size); ro.observe($('stage')); size(); look('iso',true);
+  matchMedia('(prefers-color-scheme:dark)').addEventListener('change',() => { need = true; }); const mo = new MutationObserver(() => { need = true; }); mo.observe(document.documentElement,{ attributes:true, attributeFilter:['data-theme'] });
+  gl.setAnimationLoop(loop);
+  window.itx = { get state() { return S; }, get parts() { return parts; }, get solo() { return solo; }, set, look, go, single, ease, T3, model, build, root, cam, orbit, info:gl.info, get L() { return L; }, get holes() { return holes; }, draw:() => { need = true; } };
+}
+window.claude?.hot?.snapshot?.(() => S);
+if (window.claude?.hot?.ready) claude.hot.ready(start); else start(window.claude?.hot?.data);
+</script>
+</body>
+</html>
