@@ -132,15 +132,15 @@ const BOM = {
   ush:['上舱','上包围','1.2 mm 钢板折弯','一整块绕一圈，四个圆角都折出来，在背面收口盖住背板两侧。顶边折出六个耳朵接顶盖，和顶盖一起往上提'],
   tray:['上舱','托板＋主板背板','1.2 mm 钢板折弯','一块板折成 L 形：平的托主板，后边往上折就是带 I/O 窗的背板；前面再折两个小片装卡扣'],
   std:['上舱','主板螺柱','钢，压铆 M3','钣金厂直接压在托板上，不是散件'],
-  lsh:['下舱','下包围','1.2 mm 钢板折弯','做法和上包围一样。底边折出四个耳朵，拧下底面四颗螺丝就能往下脱'],
-  floor:['下舱','底板＋下背板','1.2 mm 钢板折弯','一块板折出电源背板、往里缩的卡槽背板、挡板折边、延长线立片和前面两个支耳，不再需要铝条和铝块'],
+  lsh:['下舱','下包围','1.2 mm 钢板折弯','做法和上包围一样。底边折出两个耳朵，背面四颗、底面两颗螺丝，拧下来就能往下脱'],
+  floor:['下舱','底板＋下背板','1.2 mm 钢板折弯','一块板折出电源背板、往里缩的卡槽背板、挡板折边、延长线立片、前面两个支耳和左后角的固定片，不再需要铝条和铝块'],
   key:['下舱','开关按键','铝或亚克力','方形，中间一条白灯'],
   fio:['下舱','前置接口板','买成品小板','固定在下包围前面的背后'],
   brk:['下舱','半高挡片','钢片，标准件','插卡或装硬盘支架时拆掉它'],
   foot:['下舱','脚垫','橡胶','粘在底板下面'],
   clip:['连接件','球头卡扣','买成品','装在托板前面的小片上，扣住上包围的前面'],
   nut:['连接件','M3 螺母','钢','从里面把顶盖拧在上包围的耳朵上，外面看不到','M3'],
-  scr:['连接件','M3 螺丝','钢，沉头','托板五颗、上包围背面四颗、底面四颗','M3'],
+  scr:['连接件','M3 螺丝','钢，沉头','背面上下舱各四颗，底面靠前两颗，托板五颗','M3'],
   bscr:['连接件','6-32 螺丝','PC 标准件','电源三颗，从背面拧；挡板每槽一颗，脱下下包围后从左侧拧','6-32'],
 };
 
@@ -328,8 +328,9 @@ async function start(saved) {
        wr 是窗口右边缘。后面圆角 Rb 给窗口和收口让位，够宽就和前面一样大；xw 是背板半宽 */
     const bo = -min(F.io[2],max(0,iw-98.7)), wr = F.io[2]+F.io[0]/2+bo, R = max(min(S.rad,w/2-84),T+.6), Rb = min(R,max(F.back,w/2-F.lip-2.55-wr)), xw = w/2-Rb-.5, mv = min(3.8,max(0,w/2-100)), px = 37.25+mv;
     /* 半高挡板：xt 是折耳根部，bz 是挡板外表面（也就是卡槽背板的内面），xf 是金手指末端，slotC 是每个槽挡板的中线 */
-    const xt = -85.6+mv, bz = -d/2+F.recess, xf = xt+68.09, slotC = k => fl+12.01+k*F.slot;
-    return { T, iw, fl, zi, zr, zb, zt, zf, deck, tray, yl, yu:yl+S.gap, yb, room, bo, wr, R, Rb, xw, px, pz:zi+.05, xt, bz, xf, slotC, yc:slotC(slots-1)+7.155, zs:bz+89.05, card:floor(zf-bz-15.9), cooler:min(F.cooler,max(37,room)), lift:F.pad, under:fl+F.lift, stds:F.holes.map(([x,z]) => [x+bo,zb+z]) }; }
+    /* 背面螺丝：上下舱各四颗，离各自上下边都是 9 mm。wide 是左后角放得下固定片；放不下时下舱改用底面四颗，上舱右边让开 I/O 窗 */
+    const xt = -85.6+mv, wide = xw+xt-2.2 >= 6.5, ys = xw-4.8, yhi = [w/2-Rb-F.lip < wr+2.5 ? yb-F.io[3]+F.io[1]+10 : yl+S.gap+9,h-9], ylo = wide ? [9,yl-9] : [], bz = -d/2+F.recess, xf = xt+68.09, slotC = k => fl+12.01+k*F.slot;
+    return { T, iw, fl, zi, zr, zb, zt, zf, deck, tray, yl, yu:yl+S.gap, yb, room, wide, ys, yhi, ylo, bo, wr, R, Rb, xw, px, pz:zi+.05, xt, bz, xf, slotC, yc:slotC(slots-1)+7.155, zs:bz+89.05, card:floor(zf-bz-15.9), cooler:min(F.cooler,max(37,room)), lift:F.pad, under:fl+F.lift, stds:F.holes.map(([x,z]) => [x+bo,zb+z]) }; }
   /* 柔和的接触阴影：底座缝隙里一层，桌面上一层 */
   const blur = (w,d,out,edge,r) => { const n = 128, c = document.createElement('canvas'), x = c.getContext('2d'); c.width = c.height = n; const im = x.createImageData(n,n), f = (x,y) => { const a = abs(x)-w/2+r, b = abs(y)-d/2+r, t = min(1,max(0,(r-Math.hypot(max(a,0),max(b,0))-min(max(a,b),0))/edge/2+.5)); return t*t*(3-2*t); }; for (let j=0;j<n;j++) for (let i=0;i<n;i++) im.data[(j*n+i)*4+3] = 255*f(((i+.5)/n-.5)*(w+2*out),((j+.5)/n-.5)*(d+2*out)); x.putImageData(im,0,0); return new T3.CanvasTexture(c); };
   let soft = [], nets = [];
@@ -349,23 +350,23 @@ async function start(saved) {
 
   /* ---------- 上舱外壳：顶盖平压在包围上，两件合成一个罩子整个往上提 ---------- */
   function buildShell() {
-    const { w,h,d } = S, { T,iw,yb,yu,zf,R,Rb,wr,xw,yl,tray } = L, hood = { hood:true, up:true }, tp = part('top',[0,300,0],hood), tf = face(tp,'top',0,h,0), nx = iw-1.4, nf = -(zf-1.4), nr = d/2-T-1.6, ni = iw-11, nk = -(zf-11), ez = [-48,48];
+    const { w,h,d } = S, { T,iw,yb,yu,zf,R,Rb,wr,ys,yhi,yl,tray } = L, hood = { hood:true, up:true }, tp = part('top',[0,300,0],hood), tf = face(tp,'top',0,h,0), nx = iw-1.4, nf = -(zf-1.4), nr = d/2-T-1.6, ni = iw-11, nk = -(zf-11), ez = [-48,48];
     net(tf,[[-nx,nf,R-2.6],[-56,nf],[-56,nk],[-40,nk],[-40,nf],[40,nf],[40,nk],[56,nk],[56,nf],[nx,nf,R-2.6],...ez.flatMap(v => [[nx,v-8],[ni,v-8],[ni,v+8],[nx,v+8]]),[nx,nr,max(Rb-2.8,1)],[-nx,nr,max(Rb-2.8,1)],...[48,-48].flatMap(v => [[-nx,v+8],[-ni,v+8],[-ni,v-8],[-nx,v-8]])],T);
     L.open = pan(tf,w,d,T,{ pts:poly([[-w/2,-d/2,R],[w/2,-d/2,R],[w/2,d/2,Rb],[-w/2,d/2,Rb]]), field:{ w:w-21, h:d-21, kind:S.ptop, size:S.stop } })/(w*d);
     /* 机箱窄时右后收口会碰到 I/O 窗，窗口高度那一段才切窄；够宽就是整条 */
-    const y1 = h-T, up = part('ush',[0,205,0],hood), v0 = yb-FIX.io[3]+FIX.io[1]+3, yv = [v0+7,h-9];
+    const y1 = h-T, up = part('ush',[0,205,0],hood), v0 = yb-FIX.io[3]+FIX.io[1]+3;
     wrap(up,yu,y1,{ rear:[FIX.lip,FIX.lip], notch:w/2-Rb-FIX.lip < wr+2.5 && [v0,max(1,w/2-Rb-wr-2.5)], field:S.upper ? { w:d-52, h:y1-yu-18, y:0, kind:S.pside, size:S.sside } : null, mesh:S.upper && [[-(d/2-24.6),yu+4],[d/2-24.6,yu+4],[d/2-24.6,y1-4],[-(d/2-24.6),y1-4]] });
     /* 顶边折出的六个耳朵，螺母从下面拧 */
     const ear = (x,z,a,b) => { box(up,M.aluIn,a,T,b,x,y1-T/2,z,.3); const n = part('nut',[0,250,0],hood), px = x+Math.sign(x)*(a < b ? -.6 : 0); cyl(n,M.steel,3.1,2.4,px,y1-T-1.2,z,'y',3.1,6); cyl(n,M.hole,1.5,.2,px,y1-T-2.45,z,'y'); };
     for (const s of [-1,1]) { for (const z of ez) ear(s*(iw-5),z,10,14); ear(s*48,zf-5,14,10); }
-    for (const s of [-1,1]) for (const y of yv) screwAt('back',s*(xw-4.8),y,-d/2,[0,205,-70]);
+    for (const s of [-1,1]) for (const y of yhi) screwAt('back',s*ys,y,-d/2,[0,205,-70]);
     for (const s of [-1,1]) clipAt('front',s*(w/2-21),yu+5,zf-6.2,[0,100,46]);
   }
 
   /* ---------- 骨架：底板和托板各自往上折出背板；下包围整圈套在外面 ---------- */
   function buildFrame() {
-    const { w,h,d,slots } = S, { T,iw,fl,zi,zb,zt,zf,deck,tray,yl,yb,px,xt,bz,xf,slotC,yc,zs,pz,under,R,Rb,stds,bo,xw } = L, t3 = FIX.tray, pf = FIX.psu, ly = yl/2, X = iw-.05, Z1 = zf-.05, top = fl+deck, cz = Rb-T+2.2;
-    const k = w/180, [a1,a2,cx,jx,kx,ox] = [-54,-32,-6,13,36,53].map(v => v*k), sy = ly+1, lz = [-40,40], xe = w/2-9, sx = w/2-13, sz = d/2-17, xc = xt+80.6;
+    const { w,h,d,slots } = S, { T,iw,fl,zi,zb,zt,zf,deck,tray,yl,yb,px,xt,bz,xf,slotC,yc,zs,pz,under,R,Rb,stds,bo,xw,wide,ys,yhi,ylo } = L, t3 = FIX.tray, pf = FIX.psu, ly = yl/2, X = iw-.05, Z1 = zf-.05, top = fl+deck, cz = Rb-T+2.2;
+    const k = w/180, [a1,a2,cx,jx,kx,ox] = [-54,-32,-6,13,36,53].map(v => v*k), sy = ly+1, lz = wide ? [50] : [-40,40], xe = w/2-9, sx = w/2-13, sz = d/2-17, xc = xt+80.6;
     /* 托板用的五颗螺丝：前面两个支耳，后面两颗在卡槽背板的折边上，一颗在电源背板的折边上 */
     const hold = [[-sx,sz],[sx,sz],[xt+17,-d/2+T+6.6],[xt+67,-d/2+T+6.6],[xw-5.3,zi+6.2]];
 
@@ -373,12 +374,15 @@ async function start(saved) {
     const f0 = part('floor',[0,0,0]); shade(f0,w-4,d-4,34,16,-FIX.pad+.15,.5,false,R);
     const n0 = a1-15, n1 = kx+15, zn = zf-17.6, xk = w/2-6.4, zk = d/2-24, zq = d/2-10, ff = face(f0,'bottom',0,T,0), p0 = pz+32.8, p1 = pz+129.4, p2 = pz+142.8, xs = xf+5, rh = yc-5-T, half = 49;
     net(ff,[[px-33,p0,2],[px+33,p0,2],[px+33,p1],[px+30.2,p1],[px+30.2,p2,2],[px-30.2,p2,2],[px-30.2,p1],[px-33,p1]],T); net(ff,[[xt+3.5,-54,2],[xs-1.6,-54,2],[xs-1.6,56,2],[xt+3.5,56,2]],T);
-    pan(ff,2*X,Z1-zi,T,{ pts:poly([[-X,bz,1],[xc,bz,.6],[xc,zi,.6],[xw,zi,.6],[xw,zi+cz,1],[X,zi+cz,1],[X,zk,.6],[xk,zk,1],[xk,zq,1],[w/2-16,Z1,2],[n1,Z1,1],[n1,zn,3],[n0,zn,3],[n0,Z1,1],[-(w/2-16),Z1,2],[-xk,zq,1],[-xk,zk,1],[-X,zk,.6]]),
+    pan(ff,2*X,Z1-zi,T,{ pts:poly([[-X,bz,1],...(wide ? [[-xw,bz,1],[-xw,zi,.6],[xt-2.2,zi,.6],[xt-2.2,bz,1]] : []),[xc,bz,.6],[xc,zi,.6],[xw,zi,.6],[xw,zi+cz,1],[X,zi+cz,1],[X,zk,.6],[xk,zk,1],[xk,zq,1],[w/2-16,Z1,2],[n1,Z1,1],[n1,zn,3],[n0,zn,3],[n0,Z1,1],[-(w/2-16),Z1,2],[-xk,zq,1],[-xk,zk,1],[-X,zk,.6]]),
       cut:[...row2(5,13,7,46,px,pz+115.8),...row2(5,13,7,46,px,pz+59.8),...row2(3,13,7,42,xt+20,27),...row2(3,13,7,42,xt+20,-27),{ w:33, h:2*half-1, r:1.5, x:xs-17, y:zs },...[-xe,xe].flatMap(x => lz.map(z => bore(x,z)))] });
     /* 电源背板：窗口四角留耳朵给 6-32 螺丝，坐标按 Intel PSU 设计指南的 Flex ATX 图（从背面看，原点在电源左下角） */
     const yp = (T+top-.1)/2, wp = xw-xc, xp = (xw+xc)/2, bk = face(f0,'back',xp,yp,-d/2+T), U = (a,b,r=0) => [xp-(px+pf[0]/2)+a,under-yp+b,r];
     pan(bk,wp,top-.1-T,T,{ r:.8, cut:[{ r:.5, pts:poly([U(9.4,1.5,1),U(60.5,1.5,1),U(60.5,6.7,.6),U(64.15,6.7,.4),U(64.15,1.35,2.1),U(68.45,1.35,2.1),U(68.45,6.7,.4),U(74.95,6.7,.4),U(74.95,2.45,2.1),U(80,2.45,2.1),U(80,39,1),U(9.4,39,1),U(9.4,32.5,.6),U(1.5,32.5,1),U(1.5,8.3,1),U(9.4,8.3,.6)]) },
-      ...[[5.5,36.4],[5.5,4.4]].map(([a,b]) => ({ w:4.3, h:4.3, r:2.13, x:U(a,b)[0], y:U(a,b)[1] }))] });
+      ...[[5.5,36.4],[5.5,4.4]].map(([a,b]) => ({ w:4.3, h:4.3, r:2.13, x:U(a,b)[0], y:U(a,b)[1] })),...ylo.map(v => bore(xp-ys,v-yp))] });
+    /* 左后角往上折一条，给下包围的背面螺丝用；它在挡板折耳后面，不挡插卡 */
+    if (wide) { const a = -xw, b = xt-2.2, m = (a+b)/2; pan(face(f0,'back',m,yp,-d/2+T),b-a,top-.1-T,T,{ r:.8, cut:ylo.map(v => bore(m+ys,v-yp)) }); }
+    for (const s of [-1,1]) for (const v of ylo) screwAt('back',s*ys,v,-d/2,[0,0,-84]);
     for (const [a,b] of [[5.5,36.4],[5.5,4.4],[66.3,3.5]]) screwAt('back',px+pf[0]/2-a,under+b,-d/2+T,[0,0,-62],{ id:'bscr', out:.7 });
     const bent = (w0,h0,d0,x,y,z) => box(f0,M.aluIn,w0,h0,d0,x,y,z,.3); bent(10.4,T,11,xw-5.2,top-T/2,zi+5.5);
     pan(face(f0,'left',xc,yp,(zi+bz)/2-T),bz-zi,top-.1-T,T,{ r:.8, m:M.aluIn }); /* 电源背板左边往前折一片，挡住和卡槽背板之间的缝 */
@@ -394,7 +398,7 @@ async function start(saved) {
 
     /* 下包围：底边四个耳朵垫在底板下面，螺丝从底下往上拧 */
     const ls = part('lsh',[0,-34,235]), at = (x,ww,hh,r) => ({ w:ww, h:hh, r, x, y:sy-ly });
-    wrap(ls,0,yl,{ rear:[min(8,w/2-Rb+xt-1),8], cut:[at(a1,14.4,6.8,.9),at(a2,14.4,6.8,.9),at(cx,9.8,4,1.98),at(jx,7,7,3.48),at(kx,14.6,14.6,1.8),at(ox,2.8,2.8,1.38)], field:{ w:d-52, h:yl-15, kind:S.pside, size:S.sside }, mesh:[[-(d/2-24.6),4],[d/2-24.6,4],[d/2-24.6,yl-4],[-(d/2-24.6),yl-4]] });
+    wrap(ls,0,yl,{ rear:[min(9,w/2-Rb+xt-1),9], cut:[at(a1,14.4,6.8,.9),at(a2,14.4,6.8,.9),at(cx,9.8,4,1.98),at(jx,7,7,3.48),at(kx,14.6,14.6,1.8),at(ox,2.8,2.8,1.38)], field:{ w:d-52, h:yl-15, kind:S.pside, size:S.sside }, mesh:[[-(d/2-24.6),4],[d/2-24.6,4],[d/2-24.6,yl-4],[-(d/2-24.6),yl-4]] });
     for (const s of [-1,1]) for (const z of lz) { box(ls,M.aluIn,13,T-.04,14,s*(iw-6.5),T/2-.02,z,.3); screwAt('bottom',s*xe,0,z,[0,-70,235]); }
 
     /* 托板：前面和两侧的缺口走线，后边往上折成主板背板 */
@@ -403,7 +407,7 @@ async function start(saved) {
       [X,s2,1],[xi,s2,3],[xi+6,s1,3],[X,s1,1],[X,vb-cz,1],[xw,vb-cz,1],[xw,vb,.6],[-xw,vb,.6],[-xw,vb-cz,1],[-X,vb-cz,1],[-X,s0,1],[-xq,s0,3],[-xq,s1,2],[-xj,s1,3],[-xj,s2,3],[-X,s2,1]]),
       cut:[{ w:90, h:114, r:5, x:bo, y:mid },...[-1,1].flatMap(v => row2(2,14,8,100,v*62+bo,mid)),...[...hold,...stds].map(([x,z]) => bore(x,-z))] });
     const y0 = tray-t3, y1 = h-T-.3, y = (y0+y1)/2, [iow,ioh,iox,iod] = FIX.io, v0 = yb-iod, v1 = v0+ioh+4, v2 = y1-6, hw = xw-11.5, bf = face(tr,'back',0,y,-d/2+T); net(bf,[[-hw-2,v1-2-y],[hw+2,v1-2-y],[hw+2,y1-3-y],[-hw-2,y1-3-y]],T);
-    pan(bf,2*xw,y1-y0,T,{ r:.8, cut:[{ w:iow, h:ioh, r:.8, x:-(iox+bo), y:v0+ioh/2-y },...[-1,1].flatMap(s => [v0+ioh+10,h-9].map(v => bore(s*(xw-4.8),v-y)))], field:{ w:2*hw, h:v2-v1, y:(v1+v2)/2-y, kind:S.ptop, size:S.stop } });
+    pan(bf,2*xw,y1-y0,T,{ r:.8, cut:[{ w:iow, h:ioh, r:.8, x:-(iox+bo), y:v0+ioh/2-y },...[-1,1].flatMap(s => yhi.map(v => bore(s*ys,v-y)))], field:{ w:2*hw, h:v2-v1, y:(v1+v2)/2-y, kind:S.ptop, size:S.stop } });
     for (const s of [-1,1]) box(tr,M.aluIn,10,15,T,s*(w/2-21),tray+7.5,zf-6.2-T/2,.3);
     for (const [x,z] of hold) screwAt('top',x,tray,z,[0,118,0]);
     for (const [x,z] of stds) post('std',x,tray,tray+FIX.standoff,z,[0,130,0]);
