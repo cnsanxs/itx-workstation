@@ -138,10 +138,10 @@ const TICKS = { upper:'上块侧面也打孔', skin:'显示外壳（顶盖和上
 /* 机箱零件表：分组、名称、材料、怎么装。尺寸和数量从模型里自动量 */
 const BOM = {
   top:['外壳（装饰，不受力）','顶盖','1.2 mm 钢板','一块平板，不折弯，内侧贴过滤网。里面焊四颗螺柱，拧上球头，往上框架的四个顶耳上一按就扣住。要取下来，手指从背面显卡挡板上方的口往上一顶'],
-  ush:['外壳（装饰，不受力）','上包围','1.2 mm 钢板折弯','一整块绕一圈，外面没有孔，也没有缺口。从上往下套：前面两侧的螺柱挂进上框架的小片，背面四颗螺丝锁住。平时不用拆，跟着上框架一起走'],
+  ush:['外壳（装饰，不受力）','上包围','1.2 mm 钢板折弯','一整块绕一圈，外面没有孔，也没有缺口。从上往下套：前面两侧的螺柱挂进上框架的小片，背面四颗螺丝锁住，下面两颗同时锁进下框架。平时不用拆，跟着上框架一起走'],
   lsh:['外壳（装饰，不受力）','下包围','1.2 mm 钢板折弯','做法和上包围一样。从上往下套：两侧三颗螺柱挂进下框架的支柱，背面电源那一侧两颗螺丝锁住，上框架盖下来就把它压住。换下舱的卡要先提走它'],
-  tray:['框架（受力）','上框架','1.2 mm 钢板折弯','一张板：平的托主板，后边往上折成主板背板，开 I/O 窗和两个半高显卡槽，折出一片平的螺丝片锁显卡挡板；前面两根 L 形立柱和背板顶上的折边接顶盖。三颗螺丝锁在下框架上，后沿和左后角压在下框架的三个钩下面'],
-  floor:['框架（受力）','下框架','1.5 mm 钢板折弯','一张板：底面、背面、左右各两根支柱和前面的挡边。前面两个角是两面拼成的角柱。背面开电源口和两个全高卡槽，左边折出一片平的螺丝片锁挡板；底面折起一片托转接座。支柱顶住上框架，不靠包围受力'],
+  tray:['框架（受力）','上框架','1.2 mm 钢板折弯','一张板：平的托主板，后边往上折成主板背板，开 I/O 窗和两个半高显卡槽，折出一片平的螺丝片锁显卡挡板；前面两根 L 形立柱和背板顶上的折边接顶盖。四个角各一颗螺丝锁在下框架上，拧下来直接往上提'],
+  floor:['框架（受力）','下框架','1.5 mm 钢板折弯','一张板：底面、背面、左右各两根支柱和前面的挡边。前面两个角是两面拼成的角柱。背面开电源口和两个全高卡槽，左边折出一片平的螺丝片锁挡板；底面折起一片托转接座。支柱顶住上框架，后面两根再往上伸，从背面锁住主板背板，不靠包围受力'],
   key:['小件','开关按键','铝或亚克力','方形，中间一条白灯，装在下包围上，往里按到接口板的开关'],
   fio:['小件','前置接口板','买成品小板','平放，拧在下框架底面的两颗螺柱上，不连着包围，拆包围不用拔线'],
   lpb:['小件','半高挡片','钢片，标准件','槽 1 正对主板显卡槽，槽 2 留给双槽显卡的厚度；插显卡时两片都拆掉'],
@@ -151,7 +151,7 @@ const BOM = {
   fstd:['连接件','接口板螺柱','钢，压铆 M3','钣金厂直接压在下框架底面上，不是散件'],
   clip:['连接件','球头卡扣','买成品，选黑色的','球头拧在顶盖里面的焊接螺柱上，卡座装在上框架的顶耳上，从外面看不到'],
   nut:['连接件','M3 螺母','钢，点胶','拧在两个包围里侧的焊接螺柱上，和板之间留一条缝，正好卡住框架上的挂口','M3'],
-  scr:['连接件','M3 螺丝','钢，盘头，长 6；上框架前面两颗长 8','背面锁上包围四颗、下包围两颗；锁上下两层三颗，前面两角各一颗、右后角一颗；接口板两颗','M3'],
+  scr:['连接件','M3 螺丝','钢，盘头，长 6；上框架前面两颗长 8','锁上下两层四颗：前面两角从上面拧，后面两角从背面拧，也锁住上包围；背面上边两颗锁上包围，下边两颗锁下包围；接口板两颗','M3'],
   bscr:['连接件','电源和挡板螺丝','PC 标准件','电源三颗，从背面拧；下舱挡板每槽一颗，从左侧拧在背面的螺丝片上；显卡挡板两颗，从上面拧。长度不超过 5','6-32'],
 };
 
@@ -333,14 +333,14 @@ async function start(saved) {
     /* 背面两块背板的外表面都在机箱最后面。zl、zu：下舱、上舱背板内面；bl、bz：下舱、上舱挡板外表面；zkL、zkU：下、上包围往里收的后边，贴在背板里面；zL：螺丝片最外面。fl 是底板上表面，top 是托板下表面 */
     const zl = -D+Tb, zu = -D+Ti, bl = zl, bz = zu+.16, zkL = zl+.1, zkU = zu+.2, zL = -D-F.tab, zr = zu-Ti+.5, zb = zu+F.edge, zt = zb+F.board;
     const deck = round((max(F.psu[1]+F.lift+1.5,slots*F.slot+3.86)+1)*10)/10, top = fl+deck, tray = top+Ti, yb = tray+F.standoff+F.pcb, room = h-T-F.air-yb-F.cpu, yl = round((tray+1.1)*10)/10, yu = yl+S.gap;
-    /* hold 是锁上下两层的三颗螺丝：前面两角、右后角。左后角底下要让卡从上面放进来，装不了螺丝，改成支柱顶上的钩 */
+    /* 上下两层四个角各一颗螺丝。前面两颗从上面拧，在 hold；后面两颗从背面拧，位置是 yhi[0]，一颗穿过主板背板和上包围后边，拧进下框架后支柱伸上来的锁片。锁片在 yr 这段高度，外表面在 zlk，内沿和 xl 对齐 */
     /* 从背面看：I/O 窗左边和电源左边对齐，主板因此偏离正中 bo。Wb 是背板半宽，xn 是背板折弯的半宽，ys 是背面螺丝离中线，xl 是后边的内沿：要让开 I/O 窗四周 2.54 和显卡挡板 */
-    const px = F.psuX, xt = F.tabX, bo = px+F.psu[0]/2-F.io[0]/2-F.io[2], Wb = W-.2, xn = W-R-1, ys = W-R-3.7, xl = ys-4.8;
+    const px = F.psuX, xt = F.tabX, bo = px+F.psu[0]/2-F.io[0]/2-F.io[2], Wb = W-.2, xn = W-R-1, ys = W-R-4.8, xl = ys-3.7;
     /* 下舱全高槽：xt 折耳根部，xf 金手指末端，slotC 每槽中线，xe 舌片末端。上舱半高槽：gx 每槽中线，ye 折耳下表面 */
-    const xf = xt+F.FH.fin, slotC = k => fl+10.8+k*F.slot, xe = xt+F.FH.len+.3, gx = k => bo-F.x16x-.085-F.mate-k*F.slot, ye = yb+F.seat+F.LP.fin, sz = D-R-8.6, zP = zf-11.5, z5 = -D+5.8, nr = -(D-21), Lx = W-max(7.5,R+2.4), xh = Lx-6.5, xT = xh-14.5; /* Lx 前挡边半宽：让开底面前角的圆角 */
+    const xf = xt+F.FH.fin, slotC = k => fl+10.8+k*F.slot, xe = xt+F.FH.len+.3, gx = k => bo-F.x16x-.085-F.mate-k*F.slot, ye = yb+F.seat+F.LP.fin, sz = D-R-8.6, zP = zf-11.5, z5 = -D+5.8, zb0 = -D+F.ri+Tb+R-T+F.relief+1.1, nr = zb0+13.9, zlk = zkL+T+.2, yh0 = max(yu+9.9,top+15), Lx = W-max(7.5,R+2.4), xh = Lx-6.5, xT = xh-14.5; /* Lx 前挡边半宽：让开底面前角的圆角 */
     /* 外壳三件不受力。两个包围里侧焊螺柱，从上往下挂进框架边上的 U 形缺口：下包围在 (yS; nf,nr)，上包围在 (yH; nu)。顶盖用四个球头扣在上框架的顶耳上，顶耳上表面在 yL：顶盖先压在框架上，上包围的上边矮 0.3，不受力 */
-    return { T, Ti, Tb, iw, fl, zl, zu, zkL, zkU, zL, zr, zb, zt, zf, deck, top, tray, yl, yu, yb, room, bo, R, Wb, xn, ys, xl, xe, sz, yhi:[max(yu+9.9,top+22.5),ye-9], ylo:[11,top-9.6], px, pz:zl+.05, xt, bz, bl, xf, slotC, gx, ye, yc:slotC(slots-1)+F.mate, zs:bl+89.05, card:floor(zf-bl-15.9), gpu:floor(zP-Ti-bz-.9), cooler:min(F.cooler,max(37,room)), lift:F.pad, under:fl+F.lift, stds:F.holes.map(([x,z]) => [x+bo,zb+z]),
-      X:iw-.3, Z1:zf-.3, nf:sz-11.8, nr, nu:sz-6, yS:top-4, yH:yu+5, zP, xT, yL:h-T-1, tops:[[-xT,zP+5.5],[xT,zP+5.5],[gx(0)+33.8,z5],[W-24,z5]], Lx, xh, hold:[[-xh,sz],[xh,sz],[W-8.8,nr]], hooks:[[px-36,px-20],[px+20,px+36]], yh:tray+.4+Tb }; }
+    return { T, Ti, Tb, iw, fl, zl, zu, zkL, zkU, zL, zr, zb, zt, zf, deck, top, tray, yl, yu, yb, room, bo, R, Wb, xn, ys, xl, xe, sz, yhi:[yh0,ye-9], yr:[yh0-6,yh0+6], zlk, zb0, zarm:nr-4, xb:xl-.5, sr:max(F.ri,R-T+.3-Tb), ylo:[11,top-9.6], px, pz:zl+.05, xt, bz, bl, xf, slotC, gx, ye, yc:slotC(slots-1)+F.mate, zs:bl+89.05, card:floor(zf-bl-15.9), gpu:floor(zP-Ti-bz-.9), cooler:min(F.cooler,max(37,room)), lift:F.pad, under:fl+F.lift, stds:F.holes.map(([x,z]) => [x+bo,zb+z]),
+      X:iw-.3, Z1:zf-.3, nf:sz-11.8, nr, nu:sz-6, yS:top-4, yH:yu+5, zP, xT, yL:h-T-1, tops:[[-xT,zP+5.5],[xT,zP+5.5],[gx(0)+33.8,z5],[W-24,z5]], Lx, xh, hold:[[-xh,sz],[xh,sz]], tongues:[[px-36,px-20],[px+20,px+36]], yh:tray+1.9 }; }
   /* 柔和的接触阴影：底座缝隙里一层，桌面上一层 */
   const blur = (w,d,out,edge,r) => { const n = 128, c = document.createElement('canvas'), x = c.getContext('2d'); c.width = c.height = n; const im = x.createImageData(n,n), f = (x,y) => { const a = abs(x)-w/2+r, b = abs(y)-d/2+r, t = min(1,max(0,(r-Math.hypot(max(a,0),max(b,0))-min(max(a,b),0))/edge/2+.5)); return t*t*(3-2*t); }; for (let j=0;j<n;j++) for (let i=0;i<n;i++) im.data[(j*n+i)*4+3] = 255*f(((i+.5)/n-.5)*(w+2*out),((j+.5)/n-.5)*(d+2*out)); x.putImageData(im,0,0); return new T3.CanvasTexture(c); };
   let soft = [], nets = [];
@@ -381,7 +381,7 @@ async function start(saved) {
     return sh;
   }
   function sheets() {
-    const { w,h,d,slots } = S, { T,Ti,Tb,top,tray,yl,yu,yb,zl,zu,zkL,zkU,zL,zb,zt,zf,bo,R,Wb,xn,ys,xl,xe,sz,yhi,ylo,px,xt,bz,bl,xf,slotC,gx,ye,yc,zs,under,stds,hold,hooks,yh,X,Z1,nf,nr,nu,yS,yH,zP,xT,Lx,xh,yL,tops } = L, W = w/2, D = d/2, X3 = [1,0,0], Y3 = [0,1,0], Z3 = [0,0,1], z0 = -D, rc = R-T+.3, nm = q => q < 0 ? '左' : '右';
+    const { w,h,d,slots } = S, { T,Ti,Tb,top,tray,yl,yu,yb,zl,zu,zkL,zkU,zL,zb,zt,zf,bo,R,Wb,xn,ys,xl,xe,sz,yhi,ylo,px,xt,bz,bl,xf,slotC,gx,ye,yc,zs,under,stds,hold,tongues,yh,yr,zlk,zb0,zarm,xb,sr,X,Z1,nf,nr,nu,yS,yH,zP,xT,Lx,xh,yL,tops } = L, W = w/2, D = d/2, X3 = [1,0,0], Y3 = [0,1,0], Z3 = [0,0,1], z0 = -D, rc = R-T+.3, nm = q => q < 0 ? '左' : '右';
     /* so、si：下框架和上框架折弯切线离外尖角 */
     const so = FIX.ri+Tb, go = so+.3, si = FIX.ri+Ti, gi = si+.3, xs1 = W-R-.7;
     /* 开口朝上的 U 形挂口：挂在 (y,z)，板的上边在 y1，从 z 大的一头画到小的一头 */
@@ -392,8 +392,8 @@ async function start(saved) {
     const wrap = (id,name,y0,y1) => { const sh = sheet(id,name,T), up = id === 'ush', zk = up ? zkU : zkL, fr = sh.face('前面',[0,0,D],Y3,X3); fr.loop([[-W,y0,D],[-W,y1,D],[W,y1,D],[W,y0,D]]);
       for (const q of [-1,1]) { const x = q*W, ze = up || q > 0 ? zk : z0, f = fr.fold(nm(q)+'面',[x,y0,D],[x,y1,D],1,R-T); f.loop([[x,y0,D],[x,y1,D],[x,y1,ze],[x,y0,ze]]);
         for (const z of up ? [nu] : q < 0 ? [nf,nr] : [nf]) f.hole('ws',[x,up ? yH : yS,z],`${name}挂点${nm(q)}${z > 0 ? '前' : '后'}`,5);
-        if (up) { const b = f.fold(nm(q)+'后边',[x,y0,zk],[x,y1,zk],1,R-T); b.loop([[x,y0,zk],[x,y1,zk],[q*xl,y1,zk,1],[q*xl,y0,zk,1]]); yhi.forEach((v,i) => b.hole('tap3',[q*ys,v,zk],`上舱背面${nm(q)}${'下上'[i]}`)); }
-        else if (q > 0) { const b = f.fold('右后边',[x,y0,zk],[x,y1,zk],1,R-T); b.loop([[x,y0,zk],[x,y1,zk],[xs1,y1,zk],[xs1,top-.4,zk],[xl,top-.4,zk,1],[xl,so+.5,zk,1],[xs1,so+.5,zk],[xs1,y0,zk]]); ylo.forEach((y,i) => b.hole('tap3',[ys,y,zk],'下舱背面右'+'下上'[i])); }
+        if (up) { const b = f.fold(nm(q)+'后边',[x,y0,zk],[x,y1,zk],1,R-T); b.loop([[x,y0,zk],[x,y1,zk],[q*xl,y1,zk,1],[q*xl,y0,zk,1]]); yhi.forEach((v,i) => b.hole(i ? 'tap3' : 'clr',[q*ys,v,zk],`上舱背面${nm(q)}${'下上'[i]}`)); }
+        else if (q > 0) { const b = f.fold('右后边',[x,y0,zk],[x,y1,zk],1,R-T); b.loop([[x,y0,zk],[x,y1,zk],[xl,y1,zk,1],[xl,so+.5,zk,1],[xs1,so+.5,zk],[xs1,y0,zk]]); ylo.forEach((y,i) => b.hole('tap3',[ys,y,zk],'下舱背面右'+'下上'[i])); }
         /* 下包围左后边和背面齐平，挡住折耳左边的空。换下舱的卡要往左让，所以先把下包围提走 */
         else f.fold('左后边',[x,y0,z0],[x,y1,z0],1,R-T).loop([[x,y0,z0],[x,y1,z0],[xt-4,y1,z0,1],[xt-4,y0,z0,1]]);
         if (!up || S.upper) f.field = { c:[x,(y0+y1)/2,0], w:d-46-2*R, h:y1-y0-(up ? 20 : 15), kind:S.pside, size:S.sside }; }
@@ -402,29 +402,28 @@ async function start(saved) {
     for (const [x,i,j,r] of [[-54,14.4,6.8,.9],[-32,14.4,6.8,.9],[-6,9.8,4,1.98],[13,7,7,3.49],[36,14.6,14.6,1.8],[53,2.8,2.8,1.39]]) B0.fr.rect([x*kk,sy,D],X3,i,Y3,j,r);
 
     /* 下框架：一张板。底面往后折出背面，左右各折起两根支柱顶住上框架，前边折一条挡边，挡边两头升到顶，和前支柱拼成两面的角柱 */
-    const B = sheet('floor','下框架',Tb), a = B.face('底面',[0,0,0],Z3,X3), xa = xt+go, zc = z0+go+.2, BR = FIX.FH, E = xt+BR.sh+.44, xs = xf+5, H = yc-5, half = 59, BD = 2*so-PI/2*(FIX.ri+FIX.kf*Tb), yE = top-Tb-.1, zA = nf-5, r0 = FIX.relief, nb = q => nr+(q < 0 ? 13 : 6);
-    const rim = q => [[Z1,0,rc],[sz+6+r0,0],[sz+6+r0,go],[sz+6,go],[sz+6,0],[zA,0],[zA,go],[zA-r0,go],[zA-r0,0],[nb(q)+r0,0],[nb(q)+r0,go],[nb(q),go],[nb(q),0],[nr-6,0],[nr-6,go],[nr-6-r0,go],[nr-6-r0,0]].map(([z,i,r]) => [q*(X-i),0,z,r]);
-    a.loop([[-Lx,0,Z1],[Lx,0,Z1],[Lx,0,Z1-go],[Lx+r0,0,Z1-go],[Lx+r0,0,Z1],...rim(1),[X,0,zc,rc],[xn,0,zc],[xn,0,z0],[xa,0,z0],[xa,0,zc],[-X,0,zc,1],...rim(-1).reverse(),[-Lx-r0,0,Z1],[-Lx-r0,0,Z1-go],[-Lx,0,Z1-go]]);
+    const B = sheet('floor','下框架',Tb), a = B.face('底面',[0,0,0],Z3,X3), xa = xt+go, zc = z0+go+.2, BR = FIX.FH, E = xt+BR.sh+.44, xs = xf+5, H = yc-5, half = 59, BD = 2*so-PI/2*(FIX.ri+FIX.kf*Tb), yE = top-Tb-.1, zA = nf-5, r0 = FIX.relief;
+    const rim = q => [[Z1,0,rc],[sz+6+r0,0],[sz+6+r0,go],[sz+6,go],[sz+6,0],[zA,0],[zA,go],[zA-r0,go],[zA-r0,0],[nr+6+r0,0],[nr+6+r0,go],[nr+6,go],[nr+6,0],[zb0,0],[zb0,go],[zb0-r0,go],[zb0-r0,0]].map(([z,i,r]) => [q*(X-i),0,z,r]);
+    a.loop([[-Lx,0,Z1],[Lx,0,Z1],[Lx,0,Z1-go],[Lx+r0,0,Z1-go],[Lx+r0,0,Z1],...rim(1),[X,0,zc,rc],[xn,0,zc],[xn,0,z0],[xa,0,z0],[xa,0,zc],[-X,0,zc,rc],...rim(-1).reverse(),[-Lx-r0,0,Z1],[-Lx-r0,0,Z1-go],[-Lx,0,Z1-go]]);
     const fe = a.fold('前挡边',[-Lx,0,Z1],[Lx,0,Z1],1); fe.loop([[-Lx,0],[Lx,0],[Lx,yE],[Lx-14,yE],[Lx-14,10,4],[14-Lx,10,4],[14-Lx,yE],[-Lx,yE]].map(([x,y,r]) => [x,y,Z1,r]));
     /* 前角：挡边的角耳垫在支柱的托耳下面，一颗螺丝把上框架、托耳、角耳三层一起锁住，前后和左右两个方向都撑住 */
     for (const q of [-1,1]) fe.fold(nm(q)+'前角耳',[q*Lx,yE,Z1],[q*(Lx-14),yE,Z1],1).loop([[q*Lx,yE,Z1],[q*(Lx-14),yE,Z1],[q*(Lx-14),yE,sz-6,1.5],[q*Lx,yE,sz-6,1.5]]).hole('pem',[q*xh,yE,sz],'上框架'+nm(q));
     const slotv = (cx,cz) => a.rect([cx,0,cz],X3,7,Z3,42,3.48); for (const c of [zl+113.8,zl+59.8]) for (let i=-2;i<3;i++) slotv(px+i*13,c); for (const c of [zs+22,zs-32]) for (let i=0;i<7;i++) if (xt+8+i*13+5.5 < xs-(H-BD)-1.5) slotv(xt+8+i*13,c);
     a.loop([[xs,0,zs-half],[xs,0,zs+half],[xs+go,0,zs+half],[xs+go,0,zs+half+FIX.relief],[xs-(H-BD)-1.5,0,zs+half+FIX.relief,1],[xs-(H-BD)-1.5,0,zs-half-FIX.relief,1],[xs+go,0,zs-half-FIX.relief],[xs+go,0,zs-half]]);
     const st = a.fold('转接座立片',[xs,0,zs-half],[xs,0,zs+half],1); st.loop([[xs,0,zs-half],[xs,0,zs+half],[xs,H,zs+half,2],[xs,H,zs-half,2]]); for (const q of [-1,0,1]) st.rect([xs,H/2+1.8,zs+q*30],Z3,22,Y3,H-18.5,2); for (const q of [-1,1]) st.rect([xs,H-13,zs+q*54],Z3,3.4,Y3,12,1.69);
-    /* 支柱：顶边顶住上框架的托面，上面的挂口挂下包围。前支柱往里折一个托耳；右后支柱也折一个，锁第三颗螺丝；左后支柱顶上伸出一个钩，上框架往前拉一点才能脱开 */
-    for (const q of [-1,1]) { const x = q*X, y1 = top-.1, yq = tray+.7, f = a.fold(nm(q)+'前支柱',[x,0,zA],[x,0,sz+6],1);
+    /* 支柱：顶边顶住上框架的托面，上面的挂口挂下包围。前支柱往里折一个托耳，锁前面的螺丝；后支柱往上伸到主板背板里面，折出一片锁片，锁背面的螺丝。锁片比下舱的卡抬起来以后还高，不挡卡进出 */
+    for (const q of [-1,1]) { const x = q*X, y1 = top-.1, f = a.fold(nm(q)+'前支柱',[x,0,zA],[x,0,sz+6],1);
       f.loop([[x,0,zA],[x,0,sz+6],[x,top,sz+6],[x,top,sz-6],[x,top-go,sz-6],[x,top-go,sz-6-r0],[x,y1,sz-6-r0],...hang(x,yS,y1,nf),[x,y1,zA,1]]); f.hole('hook',[x,yS,nf],`下包围挂点${nm(q)}前`);
       f.fold(nm(q)+'托耳',[x,top,sz-6],[x,top,sz+6],1).loop([[x,top,sz-6],[x,top,sz+6],[q*(xh-6),top,sz+6,1.5],[q*(xh-6),top,sz-6,1.5]]).hole('clr',[q*xh,top,sz],'上框架'+nm(q));
-      const zq = nb(q), g = a.fold(nm(q)+'后支柱',[x,0,nr-6],[x,0,zq],1); if (q < 0) { g.loop([[x,0,nr-6],[x,0,zq],[x,y1,zq,1],[x,y1,nr+8],[x,yq,nr+8],[x,yq,nr+11,.6],[x,yq+3,nr+11,1],[x,yq+3,nr+3,1],[x,y1,nr+3],...hang(x,yS,y1,nr),[x,y1,nr-6,1]]); g.hole('hook',[x,yS,nr],'下包围挂点左后'); }
-      else { g.loop([[x,0,nr-6],[x,0,zq],[x,top,zq],[x,top,nr-6]]); g.fold('右后托耳',[x,top,nr-6],[x,top,zq],1).loop([[x,top,nr-6],[x,top,zq],[W-13.5,top,zq,1.5],[W-13.5,top,nr-6,1.5]]).hole('tap3',[hold[2][0],top,nr],'上框架后'); } }
+      const g = a.fold(nm(q)+'后支柱',[x,0,zb0],[x,0,nr+6],1); g.loop([[x,0,zb0],[x,0,nr+6],[x,y1,nr+6,1],...(q < 0 ? hang(x,yS,y1,nr) : []),[x,y1,zarm,.6],[x,yr[1],zarm,3],[x,yr[1],zlk],[x,yr[0],zlk],[x,yr[0],zb0]]); if (q < 0) g.hole('hook',[x,yS,nr],'下包围挂点左后');
+      g.fold(nm(q)+'后锁片',[x,yr[1],zlk],[x,yr[0],zlk],1,sr).loop([[x,yr[1],zlk],[x,yr[0],zlk],[q*xl,yr[0],zlk,1.5],[q*xl,yr[1],zlk,1.5]]).hole('tap3',[q*ys,yhi[0],zlk],`上舱背面${nm(q)}下`); }
     for (const x of [-54*kk-10,53*kk-8]) a.hole('so2',[x,0,zf-9.6],'接口板'+nm(x));
-    /* 背面：左半是卡槽，右半是电源。电源孔位来自 Intel PSU 设计指南的 Flex ATX 图，从背面看原点在电源左下角。顶边中间往里折一段托住上框架，两边各伸出一个钩压住它的后沿 */
+    /* 背面：左半是卡槽，右半是电源。电源孔位来自 Intel PSU 设计指南的 Flex ATX 图，从背面看原点在电源左下角。顶边中间往里折一段托住上框架，两边各伸出一片直的定位片，插进上框架折弯处的门洞，管住左右不错位 */
     const P = a.fold('背面',[xa,0,z0],[xn,0,z0],1), yT = top-.1, yg = top-1, y4 = so+.5, tb = [px-14,px+14], Q = (u,v,r=0) => [px+FIX.psu[0]/2-u,under+v,z0,r];
-    P.loop([[xa,0,z0],[xn,0,z0],[xn,y4,z0],[Wb,y4,z0,.6],[Wb,yT,z0,.6],...[...hooks].reverse().flatMap(([i,j],k) => [...(k ? [[tb[1]+1.5,yT,z0],[tb[1]+1.5,top-go,z0],[tb[1],top-go,z0],[tb[1],top,z0],[tb[0],top,z0],[tb[0],top-go,z0],[tb[0]-1.5,top-go,z0],[tb[0]-1.5,yT,z0]] : []),[j,yT,z0],[j,yh,z0],[i,yh,z0],[i,yT,z0]]),[xa,yT,z0],[xa,yg,z0],[xt,yg,z0],[xt,y4,z0],[xa,y4,z0]]);
+    P.loop([[xa,0,z0],[xn,0,z0],[xn,y4,z0],[Wb,y4,z0,.6],[Wb,yT,z0,.6],...[...tongues].reverse().flatMap(([i,j],k) => [...(k ? [[tb[1]+1.5,yT,z0],[tb[1]+1.5,top-go,z0],[tb[1],top-go,z0],[tb[1],top,z0],[tb[0],top,z0],[tb[0],top-go,z0],[tb[0]-1.5,top-go,z0],[tb[0]-1.5,yT,z0]] : []),[j,yT,z0],[j,yh,z0,1],[i,yh,z0,1],[i,yT,z0]]),[xa,yT,z0],[xa,yg,z0],[xt,yg,z0],[xt,y4,z0],[xa,y4,z0]]);
     P.loop([Q(9.4,1.5,1),Q(60.5,1.5,1),Q(60.5,6.2,.6),Q(64.15,6.2,.4),Q(64.15,1.35,2.1),Q(68.45,1.35,2.1),Q(68.45,6.2,.4),Q(74.95,6.2,.4),Q(74.95,2.45,2.1),Q(80,2.45,2.1),Q(80,38.4,1),Q(9.4,38.4,1),Q(9.4,32.5,.6),Q(1.5,32.5,1),Q(1.5,8.3,1),Q(9.4,8.3,.6)]);
     P.hole('no6',Q(5.5,36.4),'电源上'); P.hole('no6',Q(5.5,4.4),'电源下'); ylo.forEach((y,i) => P.hole('clr',[ys,y,z0],'下舱背面右'+'下上'[i]));
     P.fold('上框架托边',[tb[0],top,z0],[tb[1],top,z0],1).loop([[tb[0],top,z0],[tb[1],top,z0],[tb[1],top,z0+11,1.5],[tb[0],top,z0+11,1.5]]);
-    hooks.forEach(([i,j],k) => P.fold('后钩'+(k+1),[i,yh,z0],[j,yh,z0],1).loop([[i,yh,z0],[j,yh,z0],[j,yh,z0+8.5,1.5],[i,yh,z0+8.5,1.5]]));
     /* 每槽一个开口，右边折出门形小耳，挡板舌片从门洞穿过去 */
     for (let i=0;i<slots;i++) { const c = slotC(i), m = xt+BR.sh-6.96; P.loop([[xt+3.7,c-7.3,z0,.8],[m,c-7.3,z0],[m,c-8.7,z0,.5],[E+go,c-8.7,z0,.3],[E+go,c-7.6,z0],[E,c-7.6,z0],[E,c+7.6,z0],[E+go,c+7.6,z0],[E+go,c+8.7,z0,.3],[m,c+8.7,z0,.5],[m,c+7.3,z0],[xt+3.7,c+7.3,z0,.8]]);
       const e = P.fold(`舌片耳${i+1}`,[E,c-7.6,z0],[E,c+7.6,z0],1); e.loop([[E,c-7.6,z0],[E,c+7.6,z0],[E,c+7.6,bl+8,1],[E,c-7.6,bl+8,1]]); const [u0,u1] = [c-5.35,c+5.35].map(v => e.uv([E,v,z0])[0]).sort((m,n) => m-n); P.folds.at(-1).cross.push({ u0, u1 }); e.doors = [{ u0, u1, v:Tb+1.7 }];
@@ -434,18 +433,18 @@ async function start(saved) {
     const hf = P.fold('下舱螺丝片',[xt,y4,z0],[xt,yg,z0],-1); hf.loop([[xt,y4,zl],[xt,yg,zl],[xt,yg,zL,5],[xt,y4,zL,5]]); for (let i=0;i<slots;i++) hf.hole('tap',[xt,slotC(i)+BR.hole[0],bl-BR.hole[1]],'挡板'+(i+1));
 
     /* 上框架：一张板。平的托主板，后边往上折成主板背板 */
-    const N = sheet('tray','上框架',Ti), b = N.face('托面',[0,top,0],Z3,X3), yy = top, hp = 7, xi = 78+bo, xj = 78-bo, z1 = zb+41, z2 = zb+156.5, z3 = zt+2.1, mid = zb+94.5, zn = zkU+R+.8, ya = yl+.7, xk = xt-3.2, nk = q => { const o = [[xT+hp+r0,Z1],[xT+hp+r0,zP-gi],[xT+hp,zP-gi],[xT+hp,zP],[xT-hp,zP],[xT-hp,zP-gi],[xT-hp-r0,zP-gi],[xT-hp-r0,Z1]].map(([x,z]) => [q*x,yy,z]); return q > 0 ? o : o.reverse(); }, sk = q => { const o = [[0,nu-5-r0],[gi,nu-5-r0],[gi,nu-5],[0,nu-5],[0,nu+5],[gi,nu+5],[gi,nu+5+r0],[0,nu+5+r0]].map(([i,z]) => [q*(X-i),yy,z]); return q > 0 ? o : o.reverse(); }, x9 = min(bo+60,xT-hp-6);
-    b.loop([[xk,yy,z0],[xn,yy,z0],[xn,yy,zn],[X,yy,zn,1],[X,yy,z1,1],[xi+6,yy,z1,3],[xi,yy,z2,3],[X,yy,z2,1],...sk(1),[X,yy,Z1,rc],...nk(1),[x9,yy,Z1,1],[x9,yy,z3,3],[bo+8,yy,z3,3],[bo+8,yy,Z1,1],[bo-8,yy,Z1,1],[bo-8,yy,z3,3],[bo-60,yy,z3,3],[bo-60,yy,Z1,1],...nk(-1),[-X,yy,Z1,rc],...sk(-1),[-X,yy,z2,1],[-xj,yy,z2,3],[-xj,yy,z1,3],[-X,yy,z1,1],[-X,yy,nr+8.4],[-X+Tb+.6,yy,nr+8.4],[-X+Tb+.6,yy,nr-7.2],[-X,yy,nr-7.2],[-X,yy,zn,1],[xk,yy,zn]]);
+    const N = sheet('tray','上框架',Ti), b = N.face('托面',[0,top,0],Z3,X3), yy = top, hp = 7, xi = 78+bo, xj = 78-bo, z1 = zb+41, z2 = zb+156.5, z3 = zt+2.1, mid = zb+94.5, zq = zlk+Tb+.5, Xi = X-Tb-.6, rk = max(.6,sr-.5), ya = yl+.7, xk = -xb-r0-1 < xt-3.5 && xt-3.5 < -xb ? -xb : xt-3.5, xq = min(xb,-xk), nk = q => { const o = [[xT+hp+r0,Z1],[xT+hp+r0,zP-gi],[xT+hp,zP-gi],[xT+hp,zP],[xT-hp,zP],[xT-hp,zP-gi],[xT-hp-r0,zP-gi],[xT-hp-r0,Z1]].map(([x,z]) => [q*x,yy,z]); return q > 0 ? o : o.reverse(); }, sk = q => { const o = [[0,nu-5-r0],[gi,nu-5-r0],[gi,nu-5],[0,nu-5],[0,nu+5],[gi,nu+5],[gi,nu+5+r0],[0,nu+5+r0]].map(([i,z]) => [q*(X-i),yy,z]); return q > 0 ? o : o.reverse(); }, x9 = min(bo+60,xT-hp-6);
+    b.loop([[-xq,yy,z0],[xb,yy,z0],[xb,yy,zq],[Xi,yy,zq,rk],[Xi,yy,zarm+.6],[X,yy,zarm+.6,1],[X,yy,z1,1],[xi+6,yy,z1,3],[xi,yy,z2,3],[X,yy,z2,1],...sk(1),[X,yy,Z1,rc],...nk(1),[x9,yy,Z1,1],[x9,yy,z3,3],[bo+8,yy,z3,3],[bo+8,yy,Z1,1],[bo-8,yy,Z1,1],[bo-8,yy,z3,3],[bo-60,yy,z3,3],[bo-60,yy,Z1,1],...nk(-1),[-X,yy,Z1,rc],...sk(-1),[-X,yy,z2,1],[-xj,yy,z2,3],[-xj,yy,z1,3],[-X,yy,z1,1],[-X,yy,zarm+.6,1],[-Xi,yy,zarm+.6],[-Xi,yy,zq,rk],[-xq,yy,zq]]);
     b.rect([bo,yy,mid],X3,90,Z3,114,5); for (const q of [-1,1]) for (const e of [-7,7]) b.rect([q*62+bo+e,yy,mid],X3,8,Z3,100,3.98);
-    stds.forEach(([x,z],i) => b.hole('so',[x,yy,z],'主板 '+'CFHJ'[i])); hold.forEach(([x,z],i) => b.hole('clr',[x,yy,z],'上框架'+'左右后'[i]));
+    stds.forEach(([x,z],i) => b.hole('so',[x,yy,z],'主板 '+'CFHJ'[i])); hold.forEach(([x,z],i) => b.hole('clr',[x,yy,z],'上框架'+'左右'[i]));
     /* 前面两根立柱：外侧边往前折一道，截面是 L 形，不容易晃；顶上往前折耳朵，接顶盖的球头。两侧各一个小片挂上包围 */
     for (const q of [-1,1]) { const x1 = q*(xT-hp), x2 = q*(xT+hp), f = b.fold(nm(q)+'前立柱',[x1,yy,zP],[x2,yy,zP],1), x3 = q*(xT+hp-gi), y2 = top+16, y3 = yL-6; f.loop([[x1,top],[x2,top],[x2,y2-r0],[x3,y2-r0],[x3,y2],[x2,y2],[x2,y3],[x3,y3],[x3,y3+r0],[x2,y3+r0],[x2,yL],[x1,yL]].map(([x,y]) => [x,y,zP])); f.fold(nm(q)+'立柱折边',[x2,y2,zP],[x2,y3,zP],-1).loop([[x2,y2,zP-Ti],[x2,y3,zP-Ti],[x2,y3,zP+8,1.5],[x2,y2,zP+8,1.5]]);
       const e = f.fold(nm(q)+'前顶耳',[x1,yL,zP],[x2,yL,zP],-1); e.loop([[x1,yL,zP-Ti],[x2,yL,zP-Ti],[x2,yL,zP+9,1.5],[x1,yL,zP+9,1.5]]); e.hole('clip',[q*xT,yL,zP+5.5],'顶盖'+(q < 0 ? 1 : 2));
       const x = q*X, c = b.fold(nm(q)+'侧挂片',[x,yy,nu-5],[x,yy,nu+5],1); c.loop([[x,top,nu-5],[x,top,nu+5],[x,yH+4,nu+5,1.5],...hang(x,yH,yH+4,nu),[x,yH+4,nu-5,1.5]]); c.hole('hook',[x,yH,nu],`上包围挂点${nm(q)}前`); }
-    /* 主板背板：I/O 窗旁边开两个半高槽，槽 1 正对主板显卡槽。最下面两个缺口让下框架的钩伸进来 */
-    const y1 = h-T-.3, [iow,ioh,iox,iod] = FIX.io, v0 = yb-iod, bp = b.fold('主板背板',[xk,yy,z0],[xn,yy,z0],1), kb = b.folds.at(-1), sb = gx(0)+9.8, xL = gx(1)+FIX.LP.ear[0]-4.2, f0 = sb+15, f1 = xl-1;
-    bp.loop([[xk,top,z0],[xn,top,z0],[xn,ya,z0],[Wb,ya,z0,.6],[Wb,y1,z0,.6],[f1+r0,y1,z0],[f1+r0,yL-gi,z0],[f1,yL-gi,z0],[f1,yL,z0],[f0,yL,z0],[f0,yL-gi,z0],[f0-r0,yL-gi,z0],[f0-r0,y1,z0],[sb+.5,y1,z0,.5],[sb+.5,ye+.5,z0],[sb+1.5,ye+.5,z0],[sb+1.5,ye-gi,z0],[sb,ye-gi,z0],[sb,ye,z0],[xL,ye,z0],[xL,ye-gi,z0],[-Wb,ye-gi,z0,.6],[-Wb,ya,z0,.6],[xk,ya,z0]]); bp.rect([iox+bo,v0+ioh/2,z0],X3,iow,Y3,ioh,.8);
-    bp.doors = hooks.map(o => o.map((x,i) => bp.uv([x+(i ? .5 : -.5),top,z0])[0]).sort((m,n) => m-n)).sort((m,n) => m[0]-n[0]).map(([u0,u1]) => ({ u0, u1, v:yh-top+.5 })); for (const { u0,u1,v } of bp.doors) { kb.cross.push({ u0, u1 }); bp.only('winF',[[u0,kb.BD-kb.s],[u1,kb.BD-kb.s],[u1,v],[u0,v]].map(p => [...p,0])); }
+    /* 主板背板：xk 是左下角缺口的边，让开下包围的左后边；机箱宽时折弯也只到这里（xq）。I/O 窗旁边开两个半高槽，槽 1 正对主板显卡槽。最下面两个门洞让下框架的定位片插进来 */
+    const y1 = h-T-.3, [iow,ioh,iox,iod] = FIX.io, v0 = yb-iod, bp = b.fold('主板背板',[-xq,yy,z0],[xb,yy,z0],1), kb = b.folds.at(-1), sb = gx(0)+9.8, xL = gx(1)+FIX.LP.ear[0]-4.2, f0 = sb+15, f1 = xl-1;
+    bp.loop([[-xq,top,z0],[xb,top,z0],[xb,top+gi,z0],[xb+r0,top+gi,z0],[xb+r0,top+.2,z0],[Wb,top+.2,z0,.6],[Wb,y1,z0,.6],[f1+r0,y1,z0],[f1+r0,yL-gi,z0],[f1,yL-gi,z0],[f1,yL,z0],[f0,yL,z0],[f0,yL-gi,z0],[f0-r0,yL-gi,z0],[f0-r0,y1,z0],[sb+.5,y1,z0,.5],[sb+.5,ye+.5,z0],[sb+1.5,ye+.5,z0],[sb+1.5,ye-gi,z0],[sb,ye-gi,z0],[sb,ye,z0],[xL,ye,z0],[xL,ye-gi,z0],[-Wb,ye-gi,z0,.6],[-Wb,ya,z0,.6],[xk,ya,z0],...(xk < -xb ? [[xk,top+.2,z0],[-xb-r0,top+.2,z0],[-xb-r0,top+gi,z0],[-xb,top+gi,z0]] : [])]); bp.rect([iox+bo,v0+ioh/2,z0],X3,iow,Y3,ioh,.8);
+    bp.doors = tongues.map(o => o.map((x,i) => bp.uv([x+(i ? .3 : -.3),top,z0])[0]).sort((m,n) => m-n)).sort((m,n) => m[0]-n[0]).map(([u0,u1]) => ({ u0, u1, v:yh-top+.5 })); for (const { u0,u1,v } of bp.doors) { kb.cross.push({ u0, u1 }); bp.only('winF',[[u0,kb.BD-kb.s],[u1,kb.BD-kb.s],[u1,v],[u0,v]].map(p => [...p,0])); }
     for (const k of [0,1]) { bp.rect([gx(k),ye-36.4,z0],X3,14.6,Y3,65.4,.8); bp.rect([gx(k),ye-76.7,z0],X3,11.8,Y3,6.4,.8); }
     for (const q of [-1,1]) yhi.forEach((v,i) => bp.hole('clr',[q*ys,v,z0],`上舱背面${nm(q)}${'下上'[i]}`));
     const va0 = v0+ioh+4, va1 = y1-6; bp.field = { c:[iox+bo,(va0+va1)/2,z0], w:iow-6, h:va1-va0, kind:S.ptop, size:S.stop };
@@ -501,7 +500,7 @@ async function start(saved) {
     const p1 = at('电源上'), p2 = at('电源下'), I = 'Intel 336521 图 16-1', ux = L.px+FIX.psu[0]/2; add('电源上螺丝：离左边',5.5,ux-p1[0],.1,I); add('电源上螺丝：离底边',36.4,p1[1]-L.under,.1,I); add('电源下螺丝：离左边',5.5,ux-p2[0],.1,I); add('电源下螺丝：离底边',4.4,p2[1]-L.under,.1,I);
     const G = 'PCIe CEM 4.0 图 65', GL = 'PCIe CEM 4.0 图 69', g = [...Array(S.slots)].map((_,i) => at('挡板'+(i+1))), yc = L.slotC(0); add('全高挡板螺丝到挡板外表面',5.08,L.bl-g[0][2],.1,G); add('全高挡板螺丝偏离挡板中线',9.21,g[0][1]-yc,.1,G); for (let i=1;i<g.length;i++) add(`第 ${i}、${i+1} 槽间距`,20.32,g[i][1]-g[i-1][1],.05,'PCIe CEM 4.0');
     const g1 = at('显卡挡板1'), g2 = at('显卡挡板2'); add('显卡挡板螺丝到挡板外表面',6.35,L.bz-g1[2],.1,GL); add('显卡挡板螺丝到主板孔 C（横向）',13.93,C[0]-g1[0],.25,'图 69 加图 87'); add('显卡两槽间距',20.32,g1[0]-g2[0],.05,'PCIe CEM 4.0'); add('显卡挡板折边高出主板面',71.75,g1[1]+L.Ti-(top+FIX.pcb),.35,'图 68，卡座 3.40 到 4.05'); add('主板显卡槽基准到挡板外表面',48.89,L.zb+46.94-L.bz,.25,'图 87');
-    const U = 'PCIe CEM 4.0 图 65、69'; least('下舱螺丝片比折耳长',1,L.bl-FIX.FH.dep-L.zL,U); least('上舱螺丝片比折耳长',1,L.bz-FIX.LP.dep-L.zL,U); least('下舱的卡往左能让开（舌片出门洞要 7，金手指出座要 8）',8,L.xt+3+L.X-L.Tb,'先提走下包围，从上面放进去，再往右推'); least('全高挡板的舌片到电源',1.5,L.px-FIX.psu[0]/2-(L.xt+FIX.FH.len),U); least('I/O 挡片能卡住：背板厚不小于 0.94',.94,L.Ti,'ATX 2.2 第 3.3 节'); least('I/O 挡片能卡住：背板厚不大于 1.32（余量）',0,1.32-L.Ti,'ATX 2.2 第 3.3 节'); least('挡板螺丝孔边到折弯切线',.9,FIX.FH.hole[1]-HOLE.tap[1]/2-FIX.ri-L.Tb,'经验值，要厂家确认'); least('I/O 窗到上包围后边（挡片四周要留 2.54）',2.54,L.xl-io[0][1],A);
+    const U = 'PCIe CEM 4.0 图 65、69'; least('下舱螺丝片比折耳长',1,L.bl-FIX.FH.dep-L.zL,U); least('上舱螺丝片比折耳长',1,L.bz-FIX.LP.dep-L.zL,U); least('下舱的卡往左能让开（舌片出门洞要 7，金手指出座要 8）',8,L.xt+3+L.X-L.Tb,'先提走下包围，从上面放进去，再往右推'); least('后角锁片到抬高后的下舱卡',1,L.yr[0]-(L.slotC(S.slots-1)+7.6+5.1+FIX.mate+.8+.5),'卡抬到舌片高过门洞，再往右回'); least('后角锁片到 I/O 窗（挡片四周要留 2.54）',2.54,L.xl-io[0][1],A); least('全高挡板的舌片到电源',1.5,L.px-FIX.psu[0]/2-(L.xt+FIX.FH.len),U); least('I/O 挡片能卡住：背板厚不小于 0.94',.94,L.Ti,'ATX 2.2 第 3.3 节'); least('I/O 挡片能卡住：背板厚不大于 1.32（余量）',0,1.32-L.Ti,'ATX 2.2 第 3.3 节'); least('挡板螺丝孔边到折弯切线',.9,FIX.FH.hole[1]-HOLE.tap[1]/2-FIX.ri-L.Tb,'经验值，要厂家确认');
     const NM = { tap3:'M3 翻边孔', pem:'压铆螺母', so:'主板螺柱', so2:'接口板螺柱' }; for (const k in worst) least(`${NM[k]}中心到板边（最近的是${worst[k][1]}）`,need[k][0],worst[k][0],need[k][1]); return rows; }
   const svgOf = o => { const pad = 26, W = o.w+2*pad, H = o.h+2*pad, X = x => (x+pad).toFixed(3), Y = y => (o.h-y+pad).toFixed(3), path = l => { const a = arcs(l); return a.map(([x,y],i) => { const q = a[(i+a.length-1)%a.length], b = q[2]; if (!i) return `M${X(x)} ${Y(y)}`; if (!b) return `L${X(x)} ${Y(y)}`; const c = Math.hypot(x-q[0],y-q[1]), r = c*(1+b*b)/(4*abs(b)); return `A${r.toFixed(3)} ${r.toFixed(3)} 0 0 ${b > 0 ? 0 : 1} ${X(x)} ${Y(y)}`; }).join('')+'Z'; };
     return `<svg viewBox="0 0 ${W.toFixed(1)} ${H.toFixed(1)}" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#111" stroke-width=".35"><path d="${o.loops.map(path).join('')}"/><g stroke-width=".18">${o.cells.map(c => c.pts ? `<path d="${path(c.pts)}"/>` : `<circle cx="${X(c.p[0])}" cy="${Y(c.p[1])}" r="${c.d/2}"/>`).join('')}</g>${o.bends.map(b => `<path stroke="${b.up ? '#d22' : '#15c'}" stroke-dasharray="3 1.5" d="M${X(b.seg[0][0])} ${Y(b.seg[0][1])}L${X(b.seg[1][0])} ${Y(b.seg[1][1])}"/>`).join('')}${o.holes.map(h => `<circle stroke="${h.kind === 'ws' ? '#a0a' : '#080'}" cx="${X(h.p[0])}" cy="${Y(h.p[1])}" r="${h.d/2}"/>`).join('')}<path stroke-width=".25" d="M${X(0)} ${Y(-14)}H${X(o.w)}M${X(0)} ${Y(-4)}V${Y(-17)}M${X(o.w)} ${Y(-4)}V${Y(-17)}M${X(-14)} ${Y(0)}V${Y(o.h)}M${X(-4)} ${Y(0)}H${X(-17)}M${X(-4)} ${Y(o.h)}H${X(-17)}"/></g><g font-size="4.2" font-family="sans-serif" fill="#080">${o.holes.map((h,i) => `<text x="${X(h.p[0]+h.d/2+.6)}" y="${Y(h.p[1]+.8)}">${i+1}</text>`).join('')}</g><g font-size="6" font-family="sans-serif" text-anchor="middle"><text x="${X(o.w/2)}" y="${Y(-21)}">${o.w.toFixed(2)}</text><text transform="translate(${X(-17)} ${Y(o.h/2)}) rotate(-90)">${o.h.toFixed(2)}</text></g></svg>`; };
@@ -515,7 +514,7 @@ async function start(saved) {
     const { w,h,d } = S, { T,Tb,iw,yu,yl,R,ys,yhi,ylo,tops,X,nf,nr,nu,yS,yH } = L, by = Object.fromEntries((L.sheets = sheets()).map(q => [q.id,q])), lid = { hood:true, up:true, skin:true }, us = { mid:true, up:true, skin:true }, ls = { skin:true }, y1 = h-T, nx = iw-1.4, nz = d/2-12.6;
     const tp = part('top',[0,330,0],lid); net(face(tp,'top',0,h,0),[[-nx,-nz,1.5],[nx,-nz,1.5],[nx,nz,1.5],[-nx,nz,1.5]],T); L.open = drawSheet(tp,by.top)/(w*d); for (const [x,z] of tops) clipAt('bottom',x,y1,z,[0,296,0],lid);
     const up = part('ush',[0,212,0],us), lo = part('lsh',[0,-34,235],ls), nw = (p,q,ya,yb) => { const c = (yb-ya)/2-4, z = d/2-25.8; net(face(p,q<0?'left':'right',q*w/2,(ya+yb)/2,0),[[-z,-c],[z,-c],[z,c],[-z,c]],T); }; drawSheet(up,by.ush); drawSheet(lo,by.lsh);
-    for (const q of [-1,1]) { if (S.upper) nw(up,q,yu,y1); nw(lo,q,0,yl); for (const y of yhi) screwAt('back',q*ys,y,-d/2,[0,212,-70],{ ...us, out:.7 }); }
+    for (const q of [-1,1]) { if (S.upper) nw(up,q,yu,y1); nw(lo,q,0,yl); yhi.forEach((y,i) => screwAt('back',q*ys,y,-d/2,[0,i ? 212 : 132,i ? -70 : -26],{ ...us, skin:!!i, join:!i, out:.7 })); }
     for (const v of ylo) screwAt('back',ys,v,-d/2,[0,0,-62],{ ...ls, out:.7 });
     nutAt(-1,X-L.Ti,yH,nu,[0,212,0],us); nutAt(1,X-L.Ti,yH,nu,[0,212,0],us); for (const [q,z] of [[-1,nf],[1,nf],[-1,nr]]) nutAt(q,X-Tb,yS,z,[0,-34,235],ls);
   }
@@ -533,7 +532,7 @@ async function start(saved) {
     for (const x of [-1,1]) for (const z of [-1,1]) cyl(part('foot',[0,-46,0]),M.rubber,8,FIX.pad,x*(w/2-24),-FIX.pad/2,z*(d/2-35));
     const tr = part('tray',[0,108,0],mid); shade(tr,w-8,d-8,3.8,4,tray+.12,.9,true,R); drawSheet(tr,by.tray);
     const y1 = h-T-.3, v1 = yb-FIX.io[3]+FIX.io[1]+1.5, hc = L.bo+FIX.io[2], hw = FIX.io[0]/2-1; net(face(tr,'back',-0,0,zu-Ti),[[-hc-hw,v1],[-hc+hw,v1],[-hc+hw,y1-4],[-hc-hw,y1-4]],Ti);
-    hold.forEach(([x,z],i) => screwAt('top',x,tray,z,[0,132,0],{ out:.7, mid:true, join:true, len:i < 2 ? 1.35 : 1 }));
+    hold.forEach(([x,z]) => screwAt('top',x,tray,z,[0,132,0],{ out:.7, mid:true, join:true, len:1.35 }));
     for (const [x,z] of stds) post('std',x,tray,tray+FIX.standoff,z,[0,140,0],mid);
 
     /* 前置接口板平放在下框架的两颗螺柱上，接口正对下包围的开孔，缩在板后面一点，包围才能直接往上提。开关按键装在下包围上 */
@@ -686,7 +685,7 @@ async function start(saved) {
   function paint() { const dark = new T3.Color(S.shell).getHSL({}).l < .25; for (const m of [M.alu,M.aluIn,M.cell,M.cellIn]) { m.color.set(S.shell); m.metalness = dark ? .3 : .86; m.roughness = dark ? .46 : .41; } M.blade.color.set(S.fan); dirty(); }
   const bound = new T3.Box3(), size3 = V(), mid = V(), corners = []; let was = 1, fly = null, solo = null, soloBox = null, hover = null;
   /* 框架视图：只留上下两层框架、压在上面的螺柱和锁两层的螺丝，两层用不同颜色 */
-  const BONES = { tray:'上框架 1.2 mm', floor:'下框架 1.5 mm', scr:'锁上下两层的螺丝 ×3', std:'主板螺柱', fstd:'接口板螺柱' }, bony = p => p.userData.id in BONES && (p.userData.id !== 'scr' || p.userData.join);
+  const BONES = { tray:'上框架 1.2 mm', floor:'下框架 1.5 mm', scr:'锁上下两层的螺丝 ×4', std:'主板螺柱', fstd:'接口板螺柱' }, bony = p => p.userData.id in BONES && (p.userData.id !== 'scr' || p.userData.join);
   const TINT = Object.fromEntries([['tray','#8fb2cc'],['floor','#5a626b'],['scr','#e0702f']].map(([k,c]) => [k,[std(c,.35,.5),std(c,.35,.5,{ vertexColors:true })]]));
   const tint = () => { for (const p of parts) if (TINT[p.userData.id] && bony(p)) p.traverse(o => { if (!o.isMesh || o.name) return; const m = o.userData.own ||= o.material; o.material = S.bones ? TINT[p.userData.id][+m.vertexColors] : m; }); nets.forEach(m => { m.visible = !S.bones; }); };
   const seen = p => { const u = p.userData, boom = S.explode > 2, inside = boom ? S.guts : S.parts; if (solo) return p === solo; if (S.bones) return bony(p); if (u.skin && !S.skin && !boom) return false; if (!u.id) return inside; return u.id === 'brk' ? !inside || S.fit === 'blank' : u.id !== 'lpb' || !inside; };
@@ -759,7 +758,7 @@ async function start(saved) {
   function size() { const b = $('stage').getBoundingClientRect(); if (!b.width || !b.height) return; was = dist(ray()); gl.setPixelRatio(min(devicePixelRatio,2)); gl.setSize(b.width,b.height,false); cam.aspect = b.width/b.height; cam.updateProjectionMatrix(); follow(); need = true; }
   const p3 = V(), clock = new T3.Clock();
   function render() { const nx = cam.position.x < -.05 ? -1 : cam.position.x > .05 ? 1 : near.x, nz = cam.position.z < -.05 ? -1 : cam.position.z > .05 ? 1 : near.z; if (nx !== near.x || nz !== near.z) { near.x = nx; near.z = nz; drawDims(); }
-    M.line.color.set(getComputedStyle($('stage')).color); gl.render(scene,cam); marks(); for (const { o,y,e } of refs) { e.hidden = !o.visible; if (!o.visible) continue; const W = $('stage').clientWidth, H = $('stage').clientHeight; p3.copy(o.position); p3.y += y/100; p3.project(cam); const hw = e.offsetWidth/2+8, px = min(W-hw,max(hw,(p3.x+1)/2*W)); e.style.transform = `translate(${px.toFixed(1)}px,${((1-p3.y)/2*H+(y ? -10 : 30)).toFixed(1)}px) translate(-50%,${y ? -100 : 0}%)`; } if (dims.visible) { const W = $('stage').clientWidth, H = $('stage').clientHeight; tags.forEach((e,i) => { p3.copy(at[i]).multiplyScalar(.01).project(cam); e.style.transform = `translate(${((p3.x+1)/2*W).toFixed(1)}px,${((1-p3.y)/2*H).toFixed(1)}px) translate(-50%,-50%)`; }); } }
+    M.line.color.set(getComputedStyle($('stage')).color); gl.render(scene,cam); marks(); for (const { o,y,e } of refs) { e.hidden = !o.visible; if (!o.visible) continue; const W = $('stage').clientWidth, H = $('stage').clientHeight; p3.copy(o.position); p3.y += y/100; p3.project(cam); const hw = e.offsetWidth/2+8, px = min(W-hw,max(hw,(p3.x+1)/2*W)), bv = $('views'), low = (bv.offsetTop || H)-6-(y ? 0 : e.offsetHeight), py = min(low,(1-p3.y)/2*H+(y ? -10 : 30)); e.style.transform = `translate(${px.toFixed(1)}px,${py.toFixed(1)}px) translate(-50%,${y ? -100 : 0}%)`; } if (dims.visible) { const W = $('stage').clientWidth, H = $('stage').clientHeight; tags.forEach((e,i) => { p3.copy(at[i]).multiplyScalar(.01).project(cam); e.style.transform = `translate(${((p3.x+1)/2*W).toFixed(1)}px,${((1-p3.y)/2*H).toFixed(1)}px) translate(-50%,-50%)`; }); } }
   let glide = null;
   function loop() {
     const raw = min(clock.getDelta(),.4), dt = min(raw,.05);
