@@ -344,7 +344,7 @@ async function start(saved) {
   /* 柔和的接触阴影：底座缝隙里一层，桌面上一层 */
   const blur = (w,d,out,edge,r) => { const n = 128, c = document.createElement('canvas'), x = c.getContext('2d'); c.width = c.height = n; const im = x.createImageData(n,n), f = (x,y) => { const a = abs(x)-w/2+r, b = abs(y)-d/2+r, t = min(1,max(0,(r-Math.hypot(max(a,0),max(b,0))-min(max(a,b),0))/edge/2+.5)); return t*t*(3-2*t); }; for (let j=0;j<n;j++) for (let i=0;i<n;i++) im.data[(j*n+i)*4+3] = 255*f(((i+.5)/n-.5)*(w+2*out),((j+.5)/n-.5)*(d+2*out)); x.putImageData(im,0,0); return new T3.CanvasTexture(c); };
   let soft = [], nets = [];
-  /* 过滤网贴在打孔板的内侧，跟着板走；不进零件表，量尺寸时也不算它 */
+  /* 过滤网贴在打孔板的内侧，跟着板走；不进零件表，量尺寸时也不算它，爆炸图和只看框架时不显示 */
   const net = (p,pts,t) => { const m = mesh(new T3.ExtrudeGeometry(new T3.Shape(poly(pts)),{ depth:.3, bevelEnabled:false }),M.net,p,0,0,-t-.36); m.home = p; m.name = 'net'; nets.push(m); };
   const bare = off => { for (const m of [...soft,...nets]) off ? m.removeFromParent() : m.home.add(m); };
   const shade = (p,w,d,out,edge,y,o,gap,r) => { const m = new T3.Mesh(new T3.PlaneGeometry((w+2*out),(d+2*out)),new T3.MeshBasicMaterial({ map:blur(w,d,out,edge,r), color:'#000', transparent:true, depthWrite:false, opacity:o })); m.rotation.x = -PI/2; m.position.y = y; m.userData = { o, gap }; m.home = p; m.name = 'soft'; p.add(m); soft.push(m); };
@@ -687,7 +687,7 @@ async function start(saved) {
   /* 框架视图：只留上下两层框架、压在上面的螺柱和锁两层的螺丝，两层用不同颜色 */
   const BONES = { tray:'上框架 1.2 mm', floor:'下框架 1.5 mm', scr:'锁上下两层的螺丝 ×4', std:'主板螺柱', fstd:'接口板螺柱' }, bony = p => p.userData.id in BONES && (p.userData.id !== 'scr' || p.userData.join);
   const TINT = Object.fromEntries([['tray','#8fb2cc'],['floor','#5a626b'],['scr','#e0702f']].map(([k,c]) => [k,[std(c,.35,.5),std(c,.35,.5,{ vertexColors:true })]]));
-  const tint = () => { for (const p of parts) if (TINT[p.userData.id] && bony(p)) p.traverse(o => { if (!o.isMesh || o.name) return; const m = o.userData.own ||= o.material; o.material = S.bones ? TINT[p.userData.id][+m.vertexColors] : m; }); nets.forEach(m => { m.visible = !S.bones; }); };
+  const tint = () => { for (const p of parts) if (TINT[p.userData.id] && bony(p)) p.traverse(o => { if (!o.isMesh || o.name) return; const m = o.userData.own ||= o.material; o.material = S.bones ? TINT[p.userData.id][+m.vertexColors] : m; }); nets.forEach(m => { m.visible = !S.bones && S.explode <= 2; }); };
   const seen = p => { const u = p.userData, boom = S.explode > 2, inside = boom ? S.guts : S.parts; if (solo) return p === solo; if (S.bones) return bony(p); if (u.skin && !S.skin && !boom) return false; if (!u.id) return inside; return u.id === 'brk' ? !inside || S.fit === 'blank' : u.id !== 'lpb' || !inside; };
   function pose() {
     if (size3.x) was = dist(ray()); tint();
