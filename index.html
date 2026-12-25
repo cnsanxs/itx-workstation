@@ -138,7 +138,7 @@ const TICKS = { upper:'上块侧面也打孔', skin:'显示外壳（顶盖和上
 /* 机箱零件表：分组、名称、材料、怎么装。尺寸和数量从模型里自动量 */
 const BOM = {
   top:['外壳（装饰，不受力）','顶盖','1.2 mm 钢板','一块平板，不折弯，内侧贴过滤网。里面焊四颗螺柱，拧上球头，往上框架的四个顶耳上一按就扣住。要取下来，手指从背面显卡挡板上方的口往上一顶'],
-  ush:['外壳（装饰，不受力）','上包围','1.2 mm 钢板折弯','一整块绕一圈，外面没有孔，也没有缺口。从上往下套：前面两侧的螺柱挂进上框架的小片，背面四颗螺丝锁住，下面两颗同时锁进下框架。平时不用拆，跟着上框架一起走'],
+  ush:['外壳（装饰，不受力）','上包围','1.2 mm 钢板折弯','一整块绕一圈，外面没有孔，也没有缺口。从上往下套：前面两侧的螺柱挂进上框架的小片，背面四颗螺丝锁住，下面两颗同时锁进下框架。里侧沿下边贴一圈过滤网条，遮住凹缝。平时不用拆，跟着上框架一起走'],
   lsh:['外壳（装饰，不受力）','下包围','1.2 mm 钢板折弯','做法和上包围一样。从上往下套：两侧三颗螺柱挂进下框架的支柱，背面电源那一侧两颗螺丝锁住，上框架盖下来就把它压住。换下舱的卡要先提走它'],
   tray:['框架（受力）','上框架','1.2 mm 钢板折弯','一张板：平的托主板，后边往上折成主板背板，开 I/O 窗和两个半高显卡槽，折出一片平的螺丝片锁显卡挡板；前面两根 L 形立柱和背板顶上的折边接顶盖。四个角各一颗螺丝锁在下框架上，拧下来直接往上提'],
   floor:['框架（受力）','下框架','1.5 mm 钢板折弯','一张板：底面、背面、左右各两根支柱和前面的挡边。前面两个角是两面拼成的角柱。背面开电源口和两个全高卡槽，左边折出一片平的螺丝片锁挡板；底面折起一片托转接座。支柱顶住上框架，后面两根再往上伸，从背面锁住主板背板，不靠包围受力'],
@@ -345,7 +345,8 @@ async function start(saved) {
   const blur = (w,d,out,edge,r) => { const n = 128, c = document.createElement('canvas'), x = c.getContext('2d'); c.width = c.height = n; const im = x.createImageData(n,n), f = (x,y) => { const a = abs(x)-w/2+r, b = abs(y)-d/2+r, t = min(1,max(0,(r-Math.hypot(max(a,0),max(b,0))-min(max(a,b),0))/edge/2+.5)); return t*t*(3-2*t); }; for (let j=0;j<n;j++) for (let i=0;i<n;i++) im.data[(j*n+i)*4+3] = 255*f(((i+.5)/n-.5)*(w+2*out),((j+.5)/n-.5)*(d+2*out)); x.putImageData(im,0,0); return new T3.CanvasTexture(c); };
   let soft = [], nets = [];
   /* 过滤网贴在打孔板的内侧，跟着板走；不进零件表，量尺寸时也不算它，爆炸图和只看框架时不显示 */
-  const net = (p,pts,t) => { const m = mesh(new T3.ExtrudeGeometry(new T3.Shape(poly(pts)),{ depth:.3, bevelEnabled:false }),M.net,p,0,0,-t-.36); m.home = p; m.name = 'net'; nets.push(m); };
+  const asNet = (m,p) => { m.home = p; m.name = 'net'; nets.push(m); return m; };
+  const net = (p,pts,t) => asNet(mesh(new T3.ExtrudeGeometry(new T3.Shape(poly(pts)),{ depth:.3, bevelEnabled:false }),M.net,p,0,0,-t-.36),p);
   const bare = off => { for (const m of [...soft,...nets]) off ? m.removeFromParent() : m.home.add(m); };
   const shade = (p,w,d,out,edge,y,o,gap,r) => { const m = new T3.Mesh(new T3.PlaneGeometry((w+2*out),(d+2*out)),new T3.MeshBasicMaterial({ map:blur(w,d,out,edge,r), color:'#000', transparent:true, depthWrite:false, opacity:o })); m.rotation.x = -PI/2; m.position.y = y; m.userData = { o, gap }; m.home = p; m.name = 'soft'; p.add(m); soft.push(m); };
 
@@ -536,7 +537,15 @@ async function start(saved) {
     const up = part('ush',[0,212,0],us), lo = part('lsh',[0,-34,235],ls), nw = (p,q,ya,yb) => { const c = (yb-ya)/2-4, z = d/2-25.8; net(face(p,q<0?'left':'right',q*w/2,(ya+yb)/2,0),[[-z,-c],[z,-c],[z,c],[-z,c]],T); }; drawSheet(up,by.ush); drawSheet(lo,by.lsh);
     for (const q of [-1,1]) { if (S.upper) nw(up,q,yu,y1); nw(lo,q,0,yl); yhi.forEach((y,i) => screwAt('back',q*ys,y,-d/2,[0,i ? 212 : 132,i ? -70 : -26],{ ...us, skin:!!i, join:!i, out:.7 })); }
     for (const v of ylo) screwAt('back',ys,v,-d/2,[0,0,-62],{ ...ls, out:.7 });
+    gapNet(up);
     nutAt(-1,X-L.Ti,yH,nu,[0,212,0],us); nutAt(1,X-L.Ti,yH,nu,[0,212,0],us); for (const [q,z] of [[-1,nf],[1,nf],[-1,nr]]) nutAt(q,X-Tb,yS,z,[0,-34,235],ls);
+  }
+  /* 凹缝里侧的网条：贴在上包围里面，下边垂到下包围上沿以下 0.7，从缝里看进去是暗的，还能进气。前面一条连着两个角往后绕，两侧各一条。侧挂片和后支柱离外壳只有 0.3，网条在那里断开，断口后面就是它们 */
+  const gapSpans = () => { const { yl,yu,nu,zarm } = L; return { y0:yl-.7, y1:yu+(S.upper ? 4 : 7.3), front:nu+5.5, side:[zarm+.6,nu-5.5] }; };
+  function gapNet(up) {
+    const { T,R,iw,zf } = L, g = gapSpans(), H = g.y1-g.y0, line = a => { const x = iw-a, z = zf-a, r = max(.1,R-T-a), arc = (q,k) => { const t = (q < 0 ? PI-k*PI/16 : PI/2-k*PI/16); return [q*(x-r)+r*cos(t),-(z-r)-r*sin(t)]; }; return [[-x,-g.front],...[...Array(9)].map((_,k) => arc(-1,k)),...[...Array(9)].map((_,k) => arc(1,k)),[x,-g.front]]; };
+    asNet(mesh(new T3.ExtrudeGeometry(new T3.Shape(v2([...line(.06),...line(.36).reverse()])),{ depth:H, bevelEnabled:false }),M.net,up,0,g.y0,0),up).rotation.x = -PI/2;
+    for (const q of [-1,1]) { const [a,b] = q < 0 ? g.side : [-g.side[1],-g.side[0]]; net(face(up,q < 0 ? 'left' : 'right',q*S.w/2,g.y0+H/2,0),[[a,-H/2],[b,-H/2],[b,H/2],[a,H/2]],T); }
   }
   /* 包围挂钉上的螺母：x 是框架小片的内面，螺纹朝里 */
   const nutAt = (q,x,y,z,to,o) => { const n = part('nut',to,o); cyl(n,M.steel,3.1,2.4,q*(x-1.4),y,z,'x',3.1,6); cyl(n,M.hole,1.5,.2,q*(x-2.65),y,z,'x'); };
@@ -820,7 +829,7 @@ async function start(saved) {
   build(); const ro = new ResizeObserver(size); ro.observe($('stage')); size(); look('iso',true);
   matchMedia('(prefers-color-scheme:dark)').addEventListener('change',() => { need = true; }); const mo = new MutationObserver(() => { need = true; }); mo.observe(document.documentElement,{ attributes:true, attributeFilter:['data-theme'] });
   gl.setAnimationLoop(loop);
-  window.itx = { get state() { return S; }, get parts() { return parts; }, get solo() { return solo; }, set, look, go, single, ease, T3, model, build, root, cam, orbit, info:gl.info, get L() { return L; }, get holes() { return holes; }, get misfill() { return misfill; }, flatten, dxf, verify, pack, pieces, solid, OCC, draw:() => { need = true; } };
+  window.itx = { get state() { return S; }, get parts() { return parts; }, get solo() { return solo; }, set, look, go, single, ease, T3, model, build, root, cam, orbit, info:gl.info, get L() { return L; }, get holes() { return holes; }, get misfill() { return misfill; }, flatten, dxf, verify, pack, pieces, solid, OCC, gapSpans, draw:() => { need = true; } };
 }
 window.claude?.hot?.snapshot?.(() => S);
 if (window.claude?.hot?.ready) claude.hot.ready(start); else start(window.claude?.hot?.data);
